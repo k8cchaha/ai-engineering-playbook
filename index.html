@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>跳出開發的舊框架：2026 頂尖團隊如何為 AI 重塑開發規則與日常？ — Alex Wang</title>
+  <style>
+    /* =====================================================================
+       1. STRICT VIEWPORT LOCK & RESET (確保 Google Sites iframe 與全螢幕絕不溢位)
+    ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #080c17;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* =====================================================================
+       2. FIXED FULL-VIEWPORT WRAPPER & 1280x720 SCALED STAGE (#stage)
+    ===================================================================== */
+    #viewport-wrapper {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 68px;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #111936 0%, #080c17 75%);
+    }
+
+    #stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      flex-shrink: 0;
+      transform-origin: center center;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 86% 84%, rgba(168, 85, 247, 0.14), transparent 45%),
+        linear-gradient(145deg, #080c17 0%, #0d1324 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 20px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    /* Subtle technical grid overlay inside #stage */
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =====================================================================
+       3. SLIDE LAYOUT & TYPOGRAPHY SYSTEM (嚴格控制在 720px 基準高度內)
+    ===================================================================== */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 34px 48px 30px 48px;
+      box-sizing: border-box;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slideFade 0.22s ease-out;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    .badge-sky { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.42); color: #7dd3fc; }
+    .badge-rose { background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.42); color: #fda4af; }
+    .badge-emerald { background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.42); color: #6ee7b7; }
+    .badge-amber { background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.42); color: #fde68a; }
+    .badge-indigo { background: rgba(129, 140, 248, 0.14); border: 1px solid rgba(129, 140, 248, 0.42); color: #c7d2fe; }
+    .badge-purple { background: rgba(192, 132, 252, 0.14); border: 1px solid rgba(192, 132, 252, 0.42); color: #e9d5ff; }
+
+    .slide-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .slide-subtitle {
+      font-size: 14.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .source-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+      max-width: 400px;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(13, 19, 36, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      color: #7dd3fc;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .source-link:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+
+    .card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 17px 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-highlight {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px;
+      padding: 17px 20px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .body-text {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .small-text {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .inline-code {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.9em;
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .gradient-text {
+      background: linear-gradient(95deg, #38bdf8 0%, #818cf8 52%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* =====================================================================
+       4. ALWAYS-VISIBLE FIXED NAVIGATION CONTROLS (position: fixed; z-index: 9999)
+    ===================================================================== */
+    #top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 3.84%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+      z-index: 9999;
+      transition: width 0.25s ease;
+    }
+
+    .side-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      color: #f8fafc;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      transition: all 0.15s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .side-arrow:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .side-arrow:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    #arrow-left { left: 16px; }
+    #arrow-right { right: 16px; }
+
+    #bottom-toolbar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 9999;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58);
+      white-space: nowrap;
+    }
+
+    .tool-btn {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    #btn-grid {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* =====================================================================
+       5. OVERVIEW MODAL (26-SLIDE DIRECTORY GRID OVERLAY)
+    ===================================================================== */
+    #overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 23, 0.95);
+      backdrop-filter: blur(14px);
+      z-index: 10000;
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    #overview-modal.open {
+      display: flex;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .overview-item {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      color: #e2e8f0;
+      transition: all 0.15s ease;
+    }
+
+    .overview-item:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .overview-item.current {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.18);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Progress Bar -->
+  <div id="top-progress"></div>
+
+  <!-- Always-Visible Left & Right Floating Arrows -->
+  <button id="arrow-left" class="side-arrow" type="button" aria-label="上一頁" title="上一頁 (←)">‹</button>
+  <button id="arrow-right" class="side-arrow" type="button" aria-label="下一頁" title="下一頁 (→)">›</button>
+
+  <!-- Always-Visible Bottom Centered Pill Bar -->
+  <div id="bottom-toolbar" role="navigation" aria-label="簡報導航列">
+    <button id="btn-prev" class="tool-btn" type="button">← 上一頁</button>
+    <button id="btn-grid" class="tool-btn" type="button" title="開啟 26 頁目錄總覽 (G)">1 / 26 ▾ 目錄</button>
+    <button id="btn-next" class="tool-btn" type="button">下一頁 →</button>
+    <button id="btn-fs" class="tool-btn" type="button" title="切換全螢幕 (F)">⛶ 全螢幕</button>
+  </div>
+
+  <!-- Fixed Full-Viewport Wrapper + 1280x720 Scaled Stage (#stage) -->
+  <div id="viewport-wrapper">
+    <main id="stage">
+
+      <!-- =========================================================
+           SLIDE 1: COVER (首頁)
+      ========================================================= -->
+      <section class="slide active" data-title="01 · 首頁：跳出寫碼的舊框架">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge badge-sky" style="margin:0;">● BEYOND PROMPTING · RETHINKING THE ENGINEERING SYSTEM</span>
+          <span class="mono" style="font-size:13px; color:#94a3b8;">2026 ENGINEERING BENCHMARKS &amp; WORKFLOW VISION</span>
+        </div>
+
+        <div style="margin:auto 0; max-width:1080px;">
+          <h1 style="font-size:48px; font-weight:900; line-height:1.18; letter-spacing:-0.02em; color:#ffffff; margin-bottom:20px;">
+            跳出開發的舊框架：<br/>
+            <span class="gradient-text">2026 頂尖團隊如何為 AI 重塑開發規則與日常？</span>
+          </h1>
+          <p style="font-size:21px; color:#cbd5e1; line-height:1.55; max-width:940px; margin-bottom:26px;">
+            拆解 <strong style="color:#7dd3fc;">SpaceX</strong>、<strong style="color:#fda4af;">Netflix</strong> 與 <strong style="color:#6ee7b7;">Shopify</strong> 的反直覺實踐，<br/>
+            打開我們對下一階段工程工作流的想像空間
+          </p>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <span class="badge badge-sky" style="font-size:13px; padding:6px 14px;">① 對標頂尖團隊的真實改變</span>
+            <span class="badge badge-purple" style="font-size:13px; padding:6px 14px;">② 跳出慣性的破框思考</span>
+            <span class="badge badge-emerald" style="font-size:13px; padding:6px 14px;">③ 啟發日常開發與工程實驗</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:1px solid rgba(148,163,184,0.22);">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg, #0284c7, #4f46e5); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; color:#ffffff;">
+              AW
+            </div>
+            <div>
+              <div class="mono" style="font-size:11.5px; color:#7dd3fc; font-weight:700;">SPEAKER</div>
+              <div style="font-size:16px; font-weight:800; color:#ffffff;">Alex Wang (Web Team)</div>
+            </div>
+          </div>
+          <div style="font-size:13.5px; color:#94a3b8;">
+            使用鍵盤 <code class="inline-code">←</code> / <code class="inline-code">→</code> 或點擊下方控制列翻頁 · 按 <code class="inline-code">G</code> 開啟目錄
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: COMPANY LOGO WALL (第二頁：13 間代表組織)
+      ========================================================= -->
+      <section class="slide" data-title="02 · 2026 頂尖工程團隊實戰版圖">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">LANDSCAPE · 13 GLOBAL ENGINEERING BENCHMARKS</span>
+            <h2 class="slide-title">2026 頂尖工程團隊實戰版圖</h2>
+            <p class="slide-subtitle">從「讓 Loop 跑起來」到「重塑整條 Web SDLC」，彙整一線工程團隊公開實踐</p>
+          </div>
+          <div style="text-align:right; font-size:13.5px; color:#94a3b8;">
+            <div style="color:#fbbf24; font-weight:700;">TOP 1–3：深度專題拆解（P.03 – P.15）</div>
+            <div>其餘 10 間團隊：單頁精華速覽（P.16 – P.25）</div>
+          </div>
+        </div>
+
+        <!-- TOP 3 ROW -->
+        <div>
+          <div class="mono" style="font-size:12.5px; color:#fbbf24; font-weight:700; margin-bottom:8px;">
+            ★ 深度拆解焦點
+          </div>
+          <div class="grid-3">
+            <div class="card-highlight" style="display:flex; align-items:center; justify-content:space-between; padding:15px 18px;">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                  <rect width="48" height="48" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+                  <path d="M9 35C18 24 28 16 40 12" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
+                  <path d="M15 15L33 33M33 15L15 33" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                  <div style="font-size:18px; font-weight:800; color:#ffffff;">SpaceX / xAI</div>
+                  <div class="mono" style="font-size:12.5px; color:#7dd3fc;">讓 Loop 跑起來 &amp; 倒金字塔（5 頁）</div>
+                </div>
+              </div>
+              <span class="badge badge-amber" style="margin:0;">TOP 1</span>
+            </div>
+
+            <div class="card-highlight" style="display:flex; align-items:center; justify-content:space-between; padding:15px 18px; border-color:rgba(251,113,133,0.45);">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                  <rect width="48" height="48" rx="12" fill="#1c0a0e" stroke="#fb7185" stroke-width="1.8"/>
+                  <path d="M16 36V12L32 36V12" stroke="#f43f5e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div>
+                  <div style="font-size:18px; font-weight:800; color:#ffffff;">Netflix</div>
+                  <div class="mono" style="font-size:12.5px; color:#fda4af;">Web SDLC &amp; 視覺比對（4 頁）</div>
+                </div>
+              </div>
+              <span class="badge badge-amber" style="margin:0;">TOP 2</span>
+            </div>
+
+            <div class="card-highlight" style="display:flex; align-items:center; justify-content:space-between; padding:15px 18px; border-color:rgba(52,211,153,0.45);">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                  <rect width="48" height="48" rx="12" fill="#091c14" stroke="#34d399" stroke-width="1.8"/>
+                  <path d="M16 17L24 12L32 17V33L24 36L16 33V17Z" stroke="#34d399" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M21 23C21 21 27 21 27 23.5C27 26 21 25.5 21 28C21 30 27 30 27 28" stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                  <div style="font-size:18px; font-weight:800; color:#ffffff;">Shopify</div>
+                  <div class="mono" style="font-size:12.5px; color:#6ee7b7;">跨模型長壽 Harness（4 頁）</div>
+                </div>
+              </div>
+              <span class="badge badge-amber" style="margin:0;">TOP 3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- OTHER 10 ORGANIZATIONS GRID (5x2) -->
+        <div>
+          <div class="mono" style="font-size:12.5px; color:#94a3b8; font-weight:700; margin-bottom:8px;">
+            其餘 10 間頂尖團隊
+          </div>
+          <div class="grid-5">
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#60a5fa"/>
+                <circle cx="18" cy="18" r="8" stroke="#60a5fa" stroke-width="2.2"/>
+                <circle cx="18" cy="18" r="3" fill="#93c5fd"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Google DeepMind</div>
+                <div style="font-size:11.5px; color:#94a3b8;">砍 90% 複雜 Harness</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#38bdf8"/>
+                <path d="M9 21C9 16 14 14 18 18C22 22 27 20 27 15C27 11 22 10 18 15C14 20 9 25 9 21Z" stroke="#38bdf8" stroke-width="2.2"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Meta / PyTorch</div>
+                <div style="font-size:11.5px; color:#94a3b8;">RADAR 風險分級審 PR</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#fbbf24"/>
+                <path d="M10 22C15 26 22 26 27 21" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M24 20L27 21L26 24" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Amazon / AWS</div>
+                <div style="font-size:11.5px; color:#94a3b8;">本機 Hook + CI 雙閘門</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#34d399"/>
+                <path d="M11 15C16 13.5 21 14 25 16" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M12 19C16 18 20 18.5 23.5 20" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+                <path d="M13 23C16 22 19 22.5 22 23.5" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Spotify</div>
+                <div style="font-size:11.5px; color:#94a3b8;">Xirp 與組織記憶瓶頸</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#e2e8f0"/>
+                <path d="M12 12V20C12 23.3 14.7 25 18 25C21.3 25 24 23.3 24 20V12" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Uber</div>
+                <div style="font-size:11.5px; color:#94a3b8;">5,000+ Skills 遙測 Eval</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#818cf8"/>
+                <path d="M22 14C22 12 14 12 14 15.5C14 19 22 18 22 21.5C22 25 14 24.5 14 22" stroke="#a5b4fc" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Stripe</div>
+                <div style="font-size:11.5px; color:#94a3b8;">Minions 共用 Devbox</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#2dd4bf"/>
+                <polygon points="18,9 26,13.5 26,22.5 18,27 10,22.5 10,13.5" stroke="#5eead4" stroke-width="2" fill="none"/>
+                <circle cx="18" cy="18" r="3" stroke="#5eead4" stroke-width="1.8"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">OpenAI</div>
+                <div style="font-size:11.5px; color:#94a3b8;">PR 保母與阻斷式審查</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#fb923c"/>
+                <path d="M12 25L18 11L24 25M14.5 20H21.5" stroke="#fdba74" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Anthropic</div>
+                <div style="font-size:11.5px; color:#94a3b8;">重寫版控 Scion &amp; 長任務</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#f43f5e"/>
+                <path d="M18 10C14 17 11 21 13.5 24.5C15.5 27 18 24.5 18 22.5C18 24.5 20.5 27 22.5 24.5C25 21 22 17 18 10Z" stroke="#fda4af" stroke-width="2"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Airbnb</div>
+                <div style="font-size:11.5px; color:#94a3b8;">241 題真實基準線評測</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="9" fill="#0f172a" stroke="#c084fc"/>
+                <polygon points="18,11 26,25 10,25" fill="#e9d5ff"/>
+              </svg>
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fff;">Vercel &amp; Fanatics</div>
+                <div style="font-size:11.5px; color:#94a3b8;">無交接原型 &amp; Spec-First</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>篩選維度：破框思考張力 × Web / 前端工作流貼合度 × 可落地的工程環境改善</span>
+          <span class="mono" style="color:#38bdf8; font-weight:700;">02 / 26 · NEXT: TOP 1 SpaceX / xAI</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: TOP 1 - SPACEX / XAI (1/5) - 讓 LOOP 真的跑起來與馬鈴薯倒金字塔
+      ========================================================= -->
+      <section class="slide" data-title="03 · Top 1 SpaceX/xAI (1/5)：讓 Loop 真的跑起來與馬鈴薯倒金字塔">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">TOP 1 · SPACEX / XAI（1 / 5）· 主軸哲學</span>
+            <h2 class="slide-title">TOP 1｜SpaceX / xAI：主軸「讓 Loop 真的跑起來」與馬鈴薯倒金字塔</h2>
+            <p class="slide-subtitle">Lauren Tan · All Code Is Slop (Except Mine) · 重點不是「叫 AI 寫一段碼」，而是打通整條閉環</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">▶ 演講影片 (YouTube)</a>
+            <a class="source-link" href="https://paulfun.net/articles/388" target="_blank" rel="noopener noreferrer">↗ 深度解析 (PaulFun)</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <!-- Left: 5-Stage Autonomous Loop -->
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="mono" style="font-size:12.5px; color:#7dd3fc; font-weight:700; margin-bottom:8px;">
+                AUTONOMOUS LOOP · 誰把工作放進來 → 寫 → 自己驗證 → 自己修 → 自己合併
+              </div>
+              <svg viewBox="0 0 540 295" style="width:100%; height:auto;">
+                <!-- Stage 0 -->
+                <rect x="12" y="10" width="516" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.6"/>
+                <text x="26" y="37" fill="#c7d2fe" font-size="13.5" font-weight="700">0. 誰把工作放進來 → Benny 機器人在隔離環境自動重現並打包現場</text>
+
+                <path d="M270 54V72" stroke="#38bdf8" stroke-width="2.2"/>
+                <polygon points="265,70 270,78 275,70" fill="#38bdf8"/>
+
+                <!-- Stage 1 -->
+                <rect x="12" y="78" width="516" height="44" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="26" y="105" fill="#7dd3fc" font-size="13.5" font-weight="700">1. 寫 → 依 Feature Map 定位，受架構隔離與 167 條確定性檢查約束</text>
+
+                <path d="M270 122V140" stroke="#38bdf8" stroke-width="2.2"/>
+                <polygon points="265,138 270,146 275,138" fill="#38bdf8"/>
+
+                <!-- Stage 2 -->
+                <rect x="12" y="146" width="516" height="44" rx="10" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="1.8"/>
+                <text x="26" y="173" fill="#6ee7b7" font-size="13.5" font-weight="700">2. 自己驗證 → 真實開畫面、看截圖/影片與 Trace 證據（拒絕只看編譯）</text>
+
+                <path d="M270 190V208" stroke="#34d399" stroke-width="2.2"/>
+                <polygon points="265,206 270,214 275,206" fill="#34d399"/>
+
+                <!-- Stage 3 & 4 -->
+                <rect x="12" y="214" width="248" height="68" rx="10" fill="#31102f" fill-opacity="0.65" stroke="#fb7185" stroke-width="1.6"/>
+                <text x="26" y="240" fill="#fda4af" font-size="13.5" font-weight="700">3. 自己修（Self-Heal）</text>
+                <text x="26" y="262" fill="#ffe4e6" font-size="12">驗證未過即讀報錯自動修正重跑</text>
+
+                <path d="M260 248H280" stroke="#fbbf24" stroke-width="2.2"/>
+                <polygon points="278,243 286,248 278,253" fill="#fbbf24"/>
+
+                <rect x="286" y="214" width="242" height="68" rx="10" fill="#064e3b" fill-opacity="0.7" stroke="#fbbf24" stroke-width="1.6"/>
+                <text x="300" y="240" fill="#fde68a" font-size="13.5" font-weight="700">4. 自己合併 + 抽樣停線</text>
+                <text x="300" y="262" fill="#fef3c7" font-size="12">全綠後自動合併；抽檢異常即停線</text>
+              </svg>
+            </div>
+            <div class="small-text" style="color:#94a3b8; border-top:1px solid rgba(148,163,184,0.18); padding-top:8px;">
+              關鍵轉念：不是「AI 寫一半、人擦屁股一半」，而是讓整條管線自己閉環運轉。
+            </div>
+          </div>
+
+          <!-- Right: Poteto Pyramid -->
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="mono" style="font-size:12.5px; color:#fbbf24; font-weight:700; margin-bottom:8px;">
+                POTETO PYRAMID（馬鈴薯倒金字塔）· 越往上越便宜、越確定
+              </div>
+              <svg viewBox="0 0 540 295" style="width:100%; height:auto;">
+                <!-- Tier 1: Codebase API & Architecture -->
+                <polygon points="14,10 526,10 486,62 54,62" fill="#0369a1" fill-opacity="0.6" stroke="#38bdf8" stroke-width="1.8"/>
+                <text x="270" y="34" text-anchor="middle" fill="#e0f2fe" font-size="13.5" font-weight="700">① 程式碼庫架構與 API 隔離（最便宜、最確定）</text>
+                <text x="270" y="52" text-anchor="middle" fill="#7dd3fc" font-size="11.5">模組邊界、目錄隔離、讓最短路徑就是最正確路徑</text>
+
+                <!-- Tier 2: Static Analysis -->
+                <polygon points="58,68 482,68 442,120 98,120" fill="#065f46" fill-opacity="0.65" stroke="#34d399" stroke-width="1.8"/>
+                <text x="270" y="92" text-anchor="middle" fill="#d1fae5" font-size="13.5" font-weight="700">② 靜態分析：Lint、強型別、CI 紅燈（167 條檢查）</text>
+                <text x="270" y="110" text-anchor="middle" fill="#6ee7b7" font-size="11.5">禁用 useEffect、禁寫無效註解、毫秒級自動擋錯</text>
+
+                <!-- Tier 3: Verification -->
+                <polygon points="102,126 438,126 398,178 142,178" fill="#1e293b" stroke="#818cf8" stroke-width="1.8"/>
+                <text x="270" y="150" text-anchor="middle" fill="#e0e7ff" font-size="13.5" font-weight="700">③ 執行期與形式化驗證（Runtime / TLA+ / Lean）</text>
+                <text x="270" y="168" text-anchor="middle" fill="#a5b4fc" font-size="11.5">真實瀏覽器驗證、Trace 證據、關鍵狀態機證明</text>
+
+                <!-- Tier 4: Text Rules -->
+                <polygon points="146,184 394,184 354,234 186,234" fill="#451a03" fill-opacity="0.7" stroke="#fbbf24" stroke-width="1.8"/>
+                <text x="270" y="207" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700">④ 文字規則：AGENTS.md / Skills</text>
+                <text x="270" y="224" text-anchor="middle" fill="#fde68a" font-size="11">其實靠近最貴端——軟引導仍可能被模型忽略</text>
+
+                <!-- Tier 5: Human Review -->
+                <polygon points="190,240 350,240 270,288" fill="#4c0519" fill-opacity="0.8" stroke="#fb7185" stroke-width="1.8"/>
+                <text x="270" y="262" text-anchor="middle" fill="#ffe4e6" font-size="12.5" font-weight="700">⑤ 人工審查</text>
+                <text x="270" y="277" text-anchor="middle" fill="#fda4af" font-size="10.5">最昂貴最慢，留給抽樣與高風險</text>
+              </svg>
+            </div>
+            <div class="small-text" style="color:#fde68a; border-top:1px solid rgba(148,163,184,0.18); padding-top:8px;">
+              反直覺洞察：<code class="inline-code">AGENTS.md</code> 在倒金字塔裡其實靠近最貴端，只贏過人工審查！
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>NEXT → 04 頁：八條實踐原則（上半部 1–4）—— 米其林主廚思維、183 個計時器與鹽匙比喻</span>
+          <span class="mono" style="color:#94a3b8;">03 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: TOP 1 - SPACEX / XAI (2/5) - 八條實踐原則（上半部 1–4）
+      ========================================================= -->
+      <section class="slide" data-title="04 · Top 1 SpaceX/xAI (2/5)：八條實踐原則（1–4）">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">TOP 1 · SPACEX / XAI（2 / 5）· 八條實踐原則（1 – 4）</span>
+            <h2 class="slide-title">TOP 1｜SpaceX / xAI：八條實踐原則（1–4）— 先改廚房，把糾正寫進結構</h2>
+            <p class="slide-subtitle">別在一個爛廚房裡靠對學徒大喊大叫（Prompt）求好菜，而是重新設計動線與標準量匙</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">▶ 演講影片 (YouTube)</a>
+            <a class="source-link" href="https://paulfun.net/articles/388" target="_blank" rel="noopener noreferrer">↗ 深度解析 (PaulFun)</a>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0; gap:16px;">
+          <!-- Principle 1 -->
+          <div class="card" style="border-left:4px solid #38bdf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-sky" style="margin:0;">原則 01 · 先改廚房（米其林主廚思維）</span>
+              <span class="mono" style="font-size:12px; color:#7dd3fc;">FIX THE KITCHEN</span>
+            </div>
+            <h3 class="card-title">別一直調提示詞，先改專案結構與開發介面</h3>
+            <p class="small-text">
+              如果廚房裡調料亂擺、刀具鈍掉，再厲害的廚師也會出錯。工程師不該把時間花在琢磨神奇提示詞，而要把目錄結構、型別介面與開發腳本改造成「想寫錯都很難」的環境。
+            </p>
+          </div>
+
+          <!-- Principle 2 -->
+          <div class="card" style="border-left:4px solid #fb7185;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-rose" style="margin:0;">原則 02 · AI 會放大環境好壞</span>
+              <span class="mono" style="font-size:12px; color:#fda4af;">183 TIMERS IN 5 WEEKS</span>
+            </div>
+            <h3 class="card-title">計時器臨時修補，5 週內被 Agent 抄成 183 個</h3>
+            <p class="small-text">
+              AI 最強的能力是「有樣學樣」。專案裡只要留著一個用 <code class="inline-code">setTimeout</code> 硬湊狀態同步的壞例子，5 週內 Agent 就會在各處複製出 <strong>183 個計時器</strong>。壞榜樣必須立刻清理。
+            </p>
+          </div>
+
+          <!-- Principle 3 -->
+          <div class="card" style="border-left:4px solid #fbbf24;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-amber" style="margin:0;">原則 03 · 馬鈴薯倒金字塔決定約束層級</span>
+              <span class="mono" style="font-size:12px; color:#fde68a;">HIERARCHY OF CONTROL</span>
+            </div>
+            <h3 class="card-title">能寫進架構與 Lint 的，絕不降級寫進 <code class="inline-code">AGENTS.md</code></h3>
+            <p class="small-text">
+              把規範寫在 Markdown 裡，每次對話都要重讀、消耗 Context 且仍可能漏看。約束力越靠倒金字塔頂端（API 設計、型別、CI 檢查），成本越低且確定性越高。
+            </p>
+          </div>
+
+          <!-- Principle 4 -->
+          <div class="card" style="border-left:4px solid #34d399;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-emerald" style="margin:0;">原則 04 · 每次糾正變成確定性檢查</span>
+              <span class="mono" style="font-size:12px; color:#6ee7b7;">7 → 167 CHECKS</span>
+            </div>
+            <h3 class="card-title">鹽匙比喻：檢查規則從 7 月 7 條累積至 11 月 167 條</h3>
+            <p class="small-text">
+              與其每次提醒學徒「鹽放少一點」，不如直接換一支<strong>固定容量的標準鹽匙</strong>。團隊把每次 Code Review 的人工糾正轉成自動檢查，4 個月從 7 條長到 167 條。
+            </p>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>前端共鳴：下次在 PR 裡想留言「這裡別這樣寫」之前，先問「能不能寫成一條 ESLint 規則？」</span>
+          <span class="mono" style="color:#94a3b8;">04 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: TOP 1 - SPACEX / XAI (3/5) - 八條實踐原則（下半部 5–8）與 Loop 關鍵機制
+      ========================================================= -->
+      <section class="slide" data-title="05 · Top 1 SpaceX/xAI (3/5)：八條實踐原則（5–8）與 Loop 關鍵機制">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">TOP 1 · SPACEX / XAI（3 / 5）· 八條實踐原則（5 – 8）</span>
+            <h2 class="slide-title">TOP 1｜SpaceX / xAI：八條實踐原則（5–8）與 Loop 關鍵機制</h2>
+            <p class="slide-subtitle">需要「拿捏分寸」才用得好的功能直接禁掉，並用外圈重現與抽樣停線守住安全底線</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">▶ 演講影片 (YouTube)</a>
+            <a class="source-link" href="https://paulfun.net/articles/388" target="_blank" rel="noopener noreferrer">↗ 深度解析 (PaulFun)</a>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0; gap:16px;">
+          <!-- Principle 5 -->
+          <div class="card" style="border-left:4px solid #fb7185;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-rose" style="margin:0;">原則 05 · 拿捏分寸才用得好的直接禁掉</span>
+              <span class="mono" style="font-size:12px; color:#fda4af;">BAN USEEFFECT &amp; COMMENTS</span>
+            </div>
+            <h3 class="card-title">產品碼禁用 React <code class="inline-code">useEffect</code>；註解從 6.5 萬砍至 1,200 條</h3>
+            <p class="small-text">
+              <code class="inline-code">useEffect</code> 僅保留在 <code class="inline-code">Dune</code> 基礎層內部封裝，產品功能碼全面禁用；註解則從 <strong>65,000+ 行精簡至 1,200+ 行</strong>（只留公開 API JSDoc），杜絕過時註解誤導後續 Agent。
+            </p>
+          </div>
+
+          <!-- Principle 6 -->
+          <div class="card" style="border-left:4px solid #818cf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-indigo" style="margin:0;">原則 06 · 驗證是最重要一步</span>
+              <span class="mono" style="font-size:12px; color:#c7d2fe;">CDP + FEATURE MAP + TLA+/LEAN</span>
+            </div>
+            <h3 class="card-title">CDP 畫面操作、Feature Map 導航與 TLA+ / Lean 形式化證明</h3>
+            <p class="small-text">
+              透過 Chrome DevTools Protocol（CDP）實際操作畫面、查閱 <strong>Feature Map</strong> 定位功能並留下截圖與效能 Trace；關鍵並發狀態機更用 <strong>TLA+ 與 Lean</strong> 證明無死鎖。
+            </p>
+          </div>
+
+          <!-- Principle 7 -->
+          <div class="card" style="border-left:4px solid #38bdf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-sky" style="margin:0;">原則 07 · 先爬上信任曲線再開更多 Agent</span>
+              <span class="mono" style="font-size:12px; color:#7dd3fc;">TRUST CURVE FIRST</span>
+            </div>
+            <h3 class="card-title">單一 Agent 沒驗穩前，絕不盲目平行開數十個視窗</h3>
+            <p class="small-text">
+              先透過一對一觀察 Agent 在哪裡卡關、補齊確定性檢查與驗證工具，爬上信任曲線後，才逐步放開多 Agent 平行處理任務。
+            </p>
+          </div>
+
+          <!-- Principle 8 -->
+          <div class="card" style="border-left:4px solid #34d399;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="badge badge-emerald" style="margin:0;">原則 08 · 別把壞迴圈自動化</span>
+              <span class="mono" style="font-size:12px; color:#6ee7b7;">BENNY + ANDON CORD</span>
+            </div>
+            <h3 class="card-title">外圈 Benny 自動重現 Bug + 抽樣檢查與紅色停線止損</h3>
+            <p class="small-text">
+              先做到「人工觸發時能自己寫好且自驗」，才接上外圈 <strong>Benny 機器人</strong>自動重現線上回報並派單；同時配置人類抽樣檢查與<strong>紅色停線（Andon Cord）</strong>即時止損。
+            </p>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>破框亮點：禁掉 <code class="inline-code">useEffect</code> 與 98% 註解看似極端，卻徹底消滅了 AI 最常製造的隱性技術債</span>
+          <span class="mono" style="color:#94a3b8;">05 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: TOP 1 - SPACEX / XAI (4/5) - pstack 24 條工程原則五大支柱總覽
+      ========================================================= -->
+      <section class="slide" data-title="06 · Top 1 SpaceX/xAI (4/5)：pstack 24 條工程原則五大支柱">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">TOP 1 · SPACEX / XAI（4 / 5）· 原則結晶</span>
+            <h2 class="slide-title">TOP 1｜SpaceX / xAI：<code class="inline-code">pstack</code> 24 條工程原則五大支柱總覽</h2>
+            <p class="slide-subtitle">將實戰血淚濃縮為 5 大群組共 24 條高密度工程準則，直接規範 Agent 的設計與驗證行為</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">▶ 演講影片 (YouTube)</a>
+            <a class="source-link" href="https://paulfun.net/articles/388" target="_blank" rel="noopener noreferrer">↗ 深度解析 (PaulFun)</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6" style="display:flex; flex-direction:column; gap:12px;">
+            <!-- 1. core -->
+            <div class="card" style="border-left:4px solid #38bdf8; padding:14px 18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:15.5px; font-weight:800; color:#7dd3fc;">① <code class="inline-code">core</code> 核心思維（10 條）</span>
+                <span class="mono" style="font-size:11.5px; color:#94a3b8;">10 RULES</span>
+              </div>
+              <p class="small-text">
+                • <code class="inline-code">laziness-protocol</code>：傾向刪除程式碼，用最小改動解決問題<br/>
+                • <code class="inline-code">attack-the-premise</code>：同一前提連錯兩次即停手，直接驗證前提真偽<br/>
+                • <code class="inline-code">subtract-before-you-add</code> / <code class="inline-code">build-the-lever</code>：先刪死碼；非瑣碎重工優先寫成可重跑腳本
+              </p>
+            </div>
+
+            <!-- 2. architecture -->
+            <div class="card" style="border-left:4px solid #818cf8; padding:14px 18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:15.5px; font-weight:800; color:#c7d2fe;">② <code class="inline-code">architecture</code> 架構邊界（6 條）</span>
+                <span class="mono" style="font-size:11.5px; color:#94a3b8;">6 RULES</span>
+              </div>
+              <p class="small-text">
+                • <code class="inline-code">boundary-discipline</code>：驗證集中於系統邊界（API/網路/設定），內部保持純函式<br/>
+                • <code class="inline-code">type-system-discipline</code>：讓非法狀態無法被表示，從權威 Schema 衍生型別<br/>
+                • <code class="inline-code">separate-before-serializing-shared-state</code>：先消除共用狀態，非必要不共享
+              </p>
+            </div>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:12px;">
+            <!-- 3. verification -->
+            <div class="card" style="border-left:4px solid #34d399; padding:14px 18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:15.5px; font-weight:800; color:#6ee7b7;">③ <code class="inline-code">verification</code> 真實驗證（5 條）</span>
+                <span class="mono" style="font-size:11.5px; color:#94a3b8;">5 RULES</span>
+              </div>
+              <p class="small-text">
+                • <code class="inline-code">prove-it-works</code>：宣告完成前必須對照真實產物驗證，不能只靠「有編譯過」<br/>
+                • <code class="inline-code">test-behavior-not-implementation</code>：測使用者可觀察行為，不綁內部實作<br/>
+                • <code class="inline-code">explain-the-number</code>：採信任何效能或評測數字前，先找出瓶頸並排除測錯對象
+              </p>
+            </div>
+
+            <!-- 4. delegation -->
+            <div class="card" style="border-left:4px solid #fbbf24; padding:13px 18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:15.5px; font-weight:800; color:#fde68a;">④ <code class="inline-code">delegation</code> 委派與脈絡（2 條）</span>
+                <span class="mono" style="font-size:11.5px; color:#94a3b8;">2 RULES</span>
+              </div>
+              <p class="small-text">
+                • <code class="inline-code">guard-the-context-window</code>：大量細節丟給 Sub-agent，主線程只留摘要<br/>
+                • <code class="inline-code">never-block-on-the-human</code>：先推進並呈現結果讓事後校準，僅不可逆操作才事前確認
+              </p>
+            </div>
+
+            <!-- 5. meta -->
+            <div class="card" style="border-left:4px solid #fb7185; padding:13px 18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:15.5px; font-weight:800; color:#fda4af;">⑤ <code class="inline-code">meta</code> 元規則（1 條）</span>
+                <span class="mono" style="font-size:11.5px; color:#94a3b8;">1 RULE</span>
+              </div>
+              <p class="small-text">
+                • <code class="inline-code">encode-lessons-in-structure</code>：把教訓寫成 Lint、執行期檢查或腳本，而不是再加一段文字
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>亮點對照：幾乎每一條 <code class="inline-code">pstack</code> 原則都直接對應前端日常的型別安全、狀態精簡與行為測試</span>
+          <span class="mono" style="color:#94a3b8;">06 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 7: TOP 1 - SPACEX / XAI (5/5) - 實戰成績單
+      ========================================================= -->
+      <section class="slide" data-title="07 · Top 1 SpaceX/xAI (5/5)：實戰成績單">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">TOP 1 · SPACEX / XAI（5 / 5）· 成果總結</span>
+            <h2 class="slide-title">TOP 1｜SpaceX / xAI 實戰成績單</h2>
+            <p class="slide-subtitle">先打牢倒金字塔確定性支點，再讓自主迴圈跑起來的量化成效</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">▶ 演講影片 (YouTube)</a>
+            <a class="source-link" href="https://paulfun.net/articles/388" target="_blank" rel="noopener noreferrer">↗ 深度解析 (PaulFun)</a>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card" style="border-top:3px solid #34d399; padding:16px;">
+            <div class="mono" style="font-size:11.5px; color:#94a3b8;">PRODUCTION PR MERGED</div>
+            <div style="font-size:32px; font-weight:900; color:#6ee7b7; margin:4px 0;">11,000+</div>
+            <div style="font-size:15px; font-weight:700; color:#ffffff;">單月生產環境 PR 合併量</div>
+            <div class="small-text" style="margin-top:4px; font-size:12.5px;">多數常規變更透過自主閉環驗證後自動合併</div>
+          </div>
+          <div class="card" style="border-top:3px solid #38bdf8; padding:16px;">
+            <div class="mono" style="font-size:11.5px; color:#94a3b8;">LOW REVERT RATE</div>
+            <div style="font-size:32px; font-weight:900; color:#7dd3fc; margin:4px 0;">~0.5%</div>
+            <div style="font-size:15px; font-weight:700; color:#ffffff;">極低線上回退率</div>
+            <div class="small-text" style="margin-top:4px; font-size:12.5px;">靠硬護欄與抽樣停線守住品質，不因高速而失控</div>
+          </div>
+          <div class="card" style="border-top:3px solid #fbbf24; padding:16px;">
+            <div class="mono" style="font-size:11.5px; color:#94a3b8;">DETERMINISTIC CHECKS</div>
+            <div style="font-size:32px; font-weight:900; color:#fde68a; margin:4px 0;">7 → 167 條</div>
+            <div style="font-size:15px; font-weight:700; color:#ffffff;">確定性檢查規則成長</div>
+            <div class="small-text" style="margin-top:4px; font-size:12.5px;">4 個月內把每次人工糾正沉澱成自動化鹽匙</div>
+          </div>
+          <div class="card" style="border-top:3px solid #fb7185; padding:16px;">
+            <div class="mono" style="font-size:11.5px; color:#94a3b8;">NOISE &amp; FOOTGUN REMOVAL</div>
+            <div style="font-size:28px; font-weight:900; color:#fda4af; margin:6px 0;">6.5萬 → 1,200</div>
+            <div style="font-size:15px; font-weight:700; color:#ffffff;">註解精簡與禁用 <code class="inline-code">useEffect</code></div>
+            <div class="small-text" style="margin-top:4px; font-size:12.5px;">徹底清除冗贅註解與計時器複製災難溫床</div>
+          </div>
+        </div>
+
+        <div class="card-highlight">
+          <div class="mono" style="font-size:12.5px; color:#7dd3fc; font-weight:700; margin-bottom:10px;">
+            KEY ENGINEERING REFLECTIONS FOR FRONTEND TEAMS · 給前端團隊的技術思考重點
+          </div>
+          <div class="grid-3">
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#7dd3fc; margin-bottom:5px;">1. 先修剪壞榜樣，再談平行加速</div>
+              <p class="small-text">清理專案裡的反模式（如濫用 <code class="inline-code">useEffect</code>）並用 ESLint 封死，防止 AI 以十倍速複製技術債。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#c4b5fd; margin-bottom:5px;">2. 讓驗證具備客觀視覺與執行證據</div>
+              <p class="small-text">要求 Agent 改完前端畫面必須自己跑瀏覽器、看截圖與 Console 零報錯，才算真正完成。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#6ee7b7; margin-bottom:5px;">3. 每次 PR 留言都是打造新鹽匙的機會</div>
+              <p class="small-text">不要在 Code Review 裡當人體 Linter；把重複糾正轉寫成規則、型別約束或可重跑腳本。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>TOP 1 總結：讓 Loop 真的跑起來，秘訣在於倒金字塔頂端最寬、最硬的確定性工程地基</span>
+          <span class="mono" style="color:#fda4af; font-weight:700;">07 / 26 · NEXT: TOP 2 Netflix</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 8: TOP 2 - NETFLIX (1/4)
+      ========================================================= -->
+      <section class="slide" data-title="08 · Top 2 Netflix (1/4)：改造既有 Web SDLC 的核心痛點">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-rose">TOP 2 · NETFLIX（1 / 4）· 背景與痛點</span>
+            <h2 class="slide-title">TOP 2｜Netflix：為 AI 改造既有 Web 商業平台 SDLC 的核心痛點</h2>
+            <p class="slide-subtitle">Mark Khuzam · QCon San Francisco 2026 · 過去 20 年的工具與文件，都是寫給人類看的</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.infoq.com/news/2026/11/netflix-sdlc-ai-coding-agents/" target="_blank" rel="noopener noreferrer">↗ QConSF 報導 (InfoQ)</a>
+            <a class="source-link" href="https://imasters.com/news/netflix-redesigns-sdlc-for-engineers-and-ai-agents-in-production" target="_blank" rel="noopener noreferrer">↗ 技術解析 (iMasters)</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-7 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#fda4af; font-weight:700; margin-bottom:8px;">
+              RETROFITTING MATURE WEB SDLC · 不推翻既有系統，為 Agent 補齊機器介面
+            </div>
+            <svg viewBox="0 0 640 305" style="width:100%; height:auto;">
+              <rect x="14" y="10" width="612" height="106" rx="14" fill="#450a0a" fill-opacity="0.5" stroke="#fb7185" stroke-width="1.8"/>
+              <text x="32" y="36" fill="#fda4af" font-size="14" font-weight="700">既有大型 Web 專案導入 AI 的三大結構阻力</text>
+              <text x="32" y="61" fill="#fecaca" font-size="12.5">① 歷史演進導致「同一件事有 5 種寫法」，Agent 無法判斷哪套才是現行標準</text>
+              <text x="32" y="83" fill="#fecaca" font-size="12.5">② 文件散落且過時，資深工程師靠口耳相傳知道的架構潛規則，AI 完全讀不到</text>
+              <text x="32" y="105" fill="#fecaca" font-size="12.5">③ 前端 UI 改動牽涉多端狀態，缺乏客觀視覺比對容易導致線上排版回歸</text>
+
+              <path d="M320 116V148" stroke="#38bdf8" stroke-width="2.6"/>
+              <polygon points="314,146 320,157 326,146" fill="#38bdf8"/>
+
+              <rect x="14" y="160" width="612" height="134" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="32" y="186" fill="#7dd3fc" font-size="14" font-weight="700">Netflix 三層漸進式改造藍圖（保留人類最終合併權）</text>
+
+              <rect x="30" y="202" width="184" height="76" rx="10" fill="#1e293b" stroke="#fb7185"/>
+              <text x="44" y="226" fill="#fda4af" font-size="12.5" font-weight="700">1. 單一典範寫法</text>
+              <text x="44" y="246" fill="#cbd5e1" font-size="11.5">Canonical Patterns</text>
+              <text x="44" y="264" fill="#94a3b8" font-size="11">遷移舊碼消除風格歧異</text>
+
+              <rect x="228" y="202" width="184" height="76" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+              <text x="242" y="226" fill="#7dd3fc" font-size="12.5" font-weight="700">2. 機器可讀脈絡層</text>
+              <text x="242" y="246" fill="#cbd5e1" font-size="11.5">AGENTS.md + 45 ADRs</text>
+              <text x="242" y="264" fill="#94a3b8" font-size="11">版本鎖定 GraphRAG MCP</text>
+
+              <rect x="426" y="202" width="184" height="76" rx="10" fill="#1e293b" stroke="#34d399"/>
+              <text x="440" y="226" fill="#6ee7b7" font-size="12.5" font-weight="700">3. 確定性 CI + 自動修</text>
+              <text x="440" y="246" fill="#cbd5e1" font-size="11.5">Screenshot Diffing</text>
+              <text x="440" y="264" fill="#94a3b8" font-size="11">PR revise 標籤自動迭代</text>
+            </svg>
+          </div>
+
+          <div class="col-5" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">01 · 最貼近我們日常專案的真實情境</div>
+              <p class="body-text">
+                大多數 Web 團隊維護的是歷經多年迭代的商業應用，而非綠地新專案。Netflix 示範了<strong>如何在不中斷產品交付下改造 SDLC</strong>。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">02 · 守住「人類對最終上線負責」原則</div>
+              <p class="body-text">
+                Agent 負責蒐集脈絡、寫碼與修 Review 意見，但最終按下 Merge 與承擔線上品質責任的永遠是人類工程師。
+              </p>
+            </div>
+            <div class="card" style="background:rgba(251,113,133,0.12); border-color:rgba(251,113,133,0.4);">
+              <p class="small-text" style="color:#ffe4e6;">
+                <strong>核心啟發：</strong>別抱怨 AI 看不懂老專案，先問我們有沒有把專案的「唯一標準寫法」與「設計理由」整理成機器讀得懂的形式。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>NEXT → 09 頁：Netflix 如何透過「單一典範寫法、AGENTS.md 與 45 份 ADR」消除專案歧異</span>
+          <span class="mono" style="color:#94a3b8;">08 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 9: TOP 2 - NETFLIX (2/4)
+      ========================================================= -->
+      <section class="slide" data-title="09 · Top 2 Netflix (2/4)：單一典範寫法、AGENTS.md 與 45 份 ADR">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-rose">TOP 2 · NETFLIX（2 / 4）· 核心機制 I</span>
+            <h2 class="slide-title">TOP 2｜Netflix：單一典範寫法、<code class="inline-code">AGENTS.md</code> 與 45 份架構決策（ADR）</h2>
+            <p class="slide-subtitle">把 <code class="inline-code">AGENTS.md</code> 當作給 Agent 看的 <code class="inline-code">robots.txt</code>，搭配基於 commit 鎖定的 Domain GraphRAG MCP</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.infoq.com/news/2026/11/netflix-sdlc-ai-coding-agents/" target="_blank" rel="noopener noreferrer">↗ QConSF 報導 (InfoQ)</a>
+            <a class="source-link" href="https://imasters.com/news/netflix-redesigns-sdlc-for-engineers-and-ai-agents-in-production" target="_blank" rel="noopener noreferrer">↗ 技術解析 (iMasters)</a>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin:auto 0;">
+          <div class="card" style="border-top:4px solid #fb7185; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="badge badge-rose">步驟 01 · Canonical Patterns</span>
+              <h3 class="card-title">同一個問題，只留一種標準寫法</h3>
+              <p class="body-text" style="margin-bottom:14px;">
+                若專案裡同時並存舊版 HOC、自建 Fetch 與新版 Hooks，Agent 就會隨機模仿不同風格導致架構漂移。
+              </p>
+              <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:12px;" class="small-text">
+                <div style="color:#fda4af; font-weight:700; margin-bottom:4px;">Netflix 做法：</div>
+                <div>• 針對資料抓取、狀態管理、錯誤邊界各定義唯一典範範本，並先把核心目錄遷移統一</div>
+              </div>
+            </div>
+            <div class="mono" style="font-size:12.5px; color:#fda4af; margin-top:12px;">先統一範例，AI 才不會學壞</div>
+          </div>
+
+          <div class="card" style="border-top:4px solid #38bdf8; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="badge badge-sky">步驟 02 · AGENTS.md = robots.txt</span>
+              <h3 class="card-title">高信噪比的專案導覽入口</h3>
+              <p class="body-text" style="margin-bottom:14px;">
+                就像網站用 <code class="inline-code">robots.txt</code> 引導爬蟲，Netflix 用階層式 <code class="inline-code">AGENTS.md</code> 精簡定義目錄職責、測試指令與禁區。
+              </p>
+              <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:12px;" class="small-text">
+                <div style="color:#7dd3fc; font-weight:700; margin-bottom:4px;">設計原則：</div>
+                <div>• 不塞滿長篇大論，而是提供「去哪找答案」的指標，依子目錄分層按需載入</div>
+              </div>
+            </div>
+            <div class="mono" style="font-size:12.5px; color:#7dd3fc; margin-top:12px;">讓機器在 30 秒內摸清專案地圖</div>
+          </div>
+
+          <div class="card" style="border-top:4px solid #818cf8; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="badge badge-indigo">步驟 03 · 45 份 ADR + Commit 鎖定 MCP</span>
+              <h3 class="card-title">讓架構設計理由可被精準檢索</h3>
+              <p class="body-text" style="margin-bottom:14px;">
+                重寫 45 份架構決策紀錄（ADR）說明「當初為何選 A 不選 B」，並透過基於 Git Commit 鎖定版本的 Domain GraphRAG 經單一 MCP 提供脈絡。
+              </p>
+              <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:12px;" class="small-text">
+                <div style="color:#c7d2fe; font-weight:700; margin-bottom:4px;">解決關鍵痛點：</div>
+                <div>• 防止 Agent 誤把「刻意為之的架構保護」當成冗余程式碼刪掉，且杜絕過時文件誤導</div>
+              </div>
+            </div>
+            <div class="mono" style="font-size:12.5px; color:#c7d2fe; margin-top:12px;">把老鳥腦中的歷史理由結構化</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>前端啟發：在前端 repo 建立 <code class="inline-code">docs/adr/</code> 與「標準元件範本」，比口頭規定「新元件要用新寫法」有效十倍</span>
+          <span class="mono" style="color:#94a3b8;">09 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 10: TOP 2 - NETFLIX (3/4)
+      ========================================================= -->
+      <section class="slide" data-title="10 · Top 2 Netflix (3/4)：確定性 CI、視覺截圖比對與 revise 自動修迴圈">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-rose">TOP 2 · NETFLIX（3 / 4）· 核心機制 II</span>
+            <h2 class="slide-title">TOP 2｜Netflix：確定性 CI、視覺截圖比對與 <code class="inline-code">revise</code> 自動修迴圈</h2>
+            <p class="slide-subtitle">前端最有感的驗證閉環：單元測試全綠還不夠，Screenshot Diffing 與自動修 Review 才算完整</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.infoq.com/news/2026/11/netflix-sdlc-ai-coding-agents/" target="_blank" rel="noopener noreferrer">↗ QConSF 報導 (InfoQ)</a>
+            <a class="source-link" href="https://imasters.com/news/netflix-redesigns-sdlc-for-engineers-and-ai-agents-in-production" target="_blank" rel="noopener noreferrer">↗ 技術解析 (iMasters)</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-7 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#fda4af; font-weight:700; margin-bottom:8px;">
+              DETERMINISTIC CI + HUMAN-IN-THE-LOOP PR FLOW
+            </div>
+            <svg viewBox="0 0 640 305" style="width:100%; height:auto;">
+              <rect x="14" y="16" width="175" height="88" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="30" y="44" fill="#7dd3fc" font-size="13.5" font-weight="700">1. Agent 產出 PR</text>
+              <text x="30" y="66" fill="#e2e8f0" font-size="12">依 Canonical 範本實作</text>
+              <text x="30" y="86" fill="#94a3b8" font-size="11.5">附上變更摘要與測試</text>
+
+              <path d="M189 60H226" stroke="#38bdf8" stroke-width="2.5"/>
+              <polygon points="224,54 235,60 224,66" fill="#38bdf8"/>
+
+              <rect x="237" y="16" width="389" height="88" rx="12" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="2"/>
+              <text x="256" y="44" fill="#6ee7b7" font-size="13.5" font-weight="700">2. 既有確定性 CI 守門員（Agent 無法繞過）</text>
+              <text x="256" y="67" fill="#e2e8f0" font-size="12">✓ Build &amp; 型別檢查   ✓ 單元 / 整合測試</text>
+              <text x="256" y="89" fill="#a7f3d0" font-size="12.5" font-weight="700">✓ Screenshot Diffing（UI 視覺截圖差異比對）</text>
+
+              <path d="M430 104V154" stroke="#34d399" stroke-width="2.5"/>
+              <polygon points="424,152 430,163 436,152" fill="#34d399"/>
+
+              <rect x="330" y="166" width="296" height="124" rx="14" fill="#31102f" fill-opacity="0.6" stroke="#fb7185" stroke-width="2"/>
+              <text x="348" y="194" fill="#fda4af" font-size="13.5" font-weight="700">3. 人類審查 + 貼上 `revise` 標籤</text>
+              <text x="348" y="218" fill="#e2e8f0" font-size="12">• 人類只看設計邏輯、體驗與視覺差異圖</text>
+              <text x="348" y="240" fill="#e2e8f0" font-size="12">• 留下修改建議並貼上 `revise` Label</text>
+              <text x="348" y="262" fill="#fecdd3" font-size="11.5">• Agent 自動讀取所有評論並推送修正 Commit</text>
+
+              <path d="M330 228H272" stroke="#fb7185" stroke-width="2.5"/>
+              <polygon points="274,222 263,228 274,234" fill="#fb7185"/>
+
+              <rect x="14" y="166" width="246" height="124" rx="14" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/>
+              <text x="32" y="194" fill="#fde68a" font-size="13.5" font-weight="700">4. 人類最終合併 &amp; Canary</text>
+              <text x="32" y="218" fill="#e2e8f0" font-size="12">• 驗證修正無誤後由人類按下 Merge</text>
+              <text x="32" y="240" fill="#e2e8f0" font-size="12">• 進入 Canary 灰度發布與線上監控</text>
+              <text x="32" y="262" fill="#fcd34d" font-size="11.5">• 權責分明：AI 跑腿，人類拍板</text>
+            </svg>
+          </div>
+
+          <div class="col-5" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">01 · Screenshot Diffing 是前端的超級武器</div>
+              <p class="body-text">
+                AI 改 CSS 或重構元件時常不小心影響鄰近排版。自動截圖比對能精準標出像素級變化，讓 Reviewer 一眼看出畫面有沒有跑掉。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">02 · 把「修 Review 意見」變成一鍵動作</div>
+              <p class="body-text">
+                工程師不用自己切分支改小地方，只要在 PR 留好精準評論並貼上 <code class="inline-code">revise</code> 標籤，Agent 就會自動修到 CI 再綠一次。
+              </p>
+            </div>
+            <div class="card" style="background:rgba(251,113,133,0.12); border-color:rgba(251,113,133,0.4);">
+              <p class="small-text" style="color:#ffe4e6;">
+                <strong>核心金句：</strong>「不靠 AI 自己說『畫面沒壞』，而是靠確定性的截圖差異比對與測試管線把關。」
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>省下來的瑣碎改碼時間，讓資深工程師能專注把關跨模組架構與互動體驗</span>
+          <span class="mono" style="color:#94a3b8;">10 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 11: TOP 2 - NETFLIX (4/4) - 改造成果
+      ========================================================= -->
+      <section class="slide" data-title="11 · Top 2 Netflix (4/4)：改造成果">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">TOP 2 · NETFLIX（4 / 4）· 成果總結</span>
+            <h2 class="slide-title">TOP 2｜Netflix 改造成果</h2>
+            <p class="slide-subtitle">零推翻重寫成本，讓既有大型 Web 專案順勢進化為人機協作平台</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.infoq.com/news/2026/11/netflix-sdlc-ai-coding-agents/" target="_blank" rel="noopener noreferrer">↗ QConSF 報導 (InfoQ)</a>
+            <a class="source-link" href="https://imasters.com/news/netflix-redesigns-sdlc-for-engineers-and-ai-agents-in-production" target="_blank" rel="noopener noreferrer">↗ 技術解析 (iMasters)</a>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="border-top:3px solid #fb7185; padding:16px;">
+            <div class="mono" style="font-size:12px; color:#fda4af;">OUTCOME 01 · 零推翻平滑演進</div>
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 0;">既有 CI/CD 直接升級為 AI 護欄</div>
+            <p class="small-text">不需重建開發平台，直接把 Build、測試與 Canary 灰度流程接上 Agent 回饋迴圈。</p>
+          </div>
+          <div class="card" style="border-top:3px solid #38bdf8; padding:16px;">
+            <div class="mono" style="font-size:12px; color:#7dd3fc;">OUTCOME 02 · 跨世代知識沉澱</div>
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 0;">45 份 ADR 同時造福新人與 AI</div>
+            <p class="small-text">寫給 Agent 看的架構決策與單一典範寫法，同時大幅降低新進工程師的上手門檻。</p>
+          </div>
+          <div class="card" style="border-top:3px solid #34d399; padding:16px;">
+            <div class="mono" style="font-size:12px; color:#6ee7b7;">OUTCOME 03 · 清晰的人機權責邊界</div>
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 0;">PR 迭代加速但線上品質不打折</div>
+            <p class="small-text">透過 <code class="inline-code">revise</code> 自動修正與視覺截圖比對，減少人工來回改碼時間並守住終審把關。</p>
+          </div>
+        </div>
+
+        <div class="card-highlight" style="border-color:rgba(251,113,133,0.4);">
+          <div class="mono" style="font-size:12.5px; color:#fda4af; font-weight:700; margin-bottom:10px;">
+            HOW EXISTING WEB TEAMS CAN RETROFIT CI WITHOUT REWRITING EVERYTHING · 既有前端團隊落地方向
+          </div>
+          <div class="grid-3">
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#fda4af; margin-bottom:5px;">1. 整理前端 Canonical 範本與 ADR</div>
+              <p class="small-text">針對 API 串接、表單驗證、狀態管理各選出唯一推薦寫法，並補齊 5～10 份精簡 ADR 說明設計理由。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#7dd3fc; margin-bottom:5px;">2. 導入核心頁面視覺回歸比對</div>
+              <p class="small-text">在 CI 針對關鍵 UI 元件與核心頁面建立 Screenshot Diffing（如 Playwright 截圖比對），讓 UI 改動有客觀證據。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#6ee7b7; margin-bottom:5px;">3. 打通 PR Review 自動修正工作流</div>
+              <p class="small-text">實驗透過 PR 標籤觸發 Agent 自動讀取 Review 評論、修改程式碼並跑過本地檢查，縮短 PR 合併週期。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>TOP 2 總結：把過去累積的確定性測試與文件結構化，就是最好的 AI 加速槓桿</span>
+          <span class="mono" style="color:#6ee7b7; font-weight:700;">11 / 26 · NEXT: TOP 3 Shopify</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 12: TOP 3 - SHOPIFY (1/4)
+      ========================================================= -->
+      <section class="slide" data-title="12 · Top 3 Shopify (1/4)：打造比單一模型更長壽的 Agentic Harness">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">TOP 3 · SHOPIFY（1 / 4）· 背景與架構哲學</span>
+            <h2 class="slide-title">TOP 3｜Shopify：打造比單一模型更長壽的 Agentic Harness</h2>
+            <p class="slide-subtitle">Zack Deveau · Shopify Engineering · 模型升級週期極短，把思考迴圈與執行環境徹底分離</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model" target="_blank" rel="noopener noreferrer">↗ 官方工程部落格</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-7 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#6ee7b7; font-weight:700; margin-bottom:8px;">
+              DECOUPLED HARNESS ARCHITECTURE · 「大腦思考迴圈」與「雙手執行環境」徹底分離
+            </div>
+            <svg viewBox="0 0 640 305" style="width:100%; height:auto;">
+              <rect x="14" y="10" width="612" height="92" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="32" y="36" fill="#7dd3fc" font-size="14" font-weight="700">可熱插拔的推理大腦（Model Layer — 隨時替換升級）</text>
+              <rect x="32" y="52" width="135" height="36" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+              <text x="99" y="75" text-anchor="middle" fill="#e0f2fe" font-size="12.5">Claude / GPT</text>
+              <rect x="182" y="52" width="135" height="36" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+              <text x="249" y="75" text-anchor="middle" fill="#e0f2fe" font-size="12.5">Gemini / Open</text>
+              <rect x="332" y="52" width="276" height="36" rx="8" fill="#0369a1" fill-opacity="0.45" stroke="#38bdf8"/>
+              <text x="470" y="75" text-anchor="middle" fill="#bae6fd" font-size="12.5" font-weight="700">不綁死特定模型的標準工具介面</text>
+
+              <path d="M160 102V148M320 102V148M480 102V148" stroke="#34d399" stroke-width="2.5"/>
+              <rect x="185" y="112" width="270" height="24" rx="6" fill="#064e3b" stroke="#34d399"/>
+              <text x="320" y="128" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">明確解耦邊界（不依賴模型私有魔法）</text>
+
+              <rect x="14" y="152" width="612" height="142" rx="14" fill="#064e3b" fill-opacity="0.5" stroke="#10b981" stroke-width="2"/>
+              <text x="32" y="180" fill="#6ee7b7" font-size="14" font-weight="700">長期沉澱的工程資產（Durable Harness &amp; Sandbox — 活得比模型久）</text>
+
+              <rect x="30" y="198" width="184" height="80" rx="10" fill="#0f172a" stroke="#34d399"/>
+              <text x="44" y="222" fill="#6ee7b7" font-size="12.5" font-weight="700">隔離 Sandbox 沙盒</text>
+              <text x="44" y="242" fill="#cbd5e1" font-size="11.5">憑證代理與權限最小化</text>
+              <text x="44" y="262" fill="#94a3b8" font-size="11">杜絕誤刪與密鑰外洩</text>
+
+              <rect x="228" y="198" width="184" height="80" rx="10" fill="#0f172a" stroke="#34d399"/>
+              <text x="242" y="222" fill="#6ee7b7" font-size="12.5" font-weight="700">Context 領域切片</text>
+              <text x="242" y="242" fill="#cbd5e1" font-size="11.5">嚴控 20%–30% 視窗配比</text>
+              <text x="242" y="262" fill="#94a3b8" font-size="11">留足動態探索推理空間</text>
+
+              <rect x="426" y="198" width="184" height="80" rx="10" fill="#0f172a" stroke="#34d399"/>
+              <text x="440" y="222" fill="#6ee7b7" font-size="12.5" font-weight="700">真實整合測試預言機</text>
+              <text x="440" y="242" fill="#cbd5e1" font-size="11.5">跨模型 Verifier 寫測試</text>
+              <text x="440" y="262" fill="#94a3b8" font-size="11">真實執行通過才回報</text>
+            </svg>
+          </div>
+
+          <div class="col-5" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">01 · 別投資在「會過期的模型技巧」</div>
+              <p class="body-text">
+                若自動化流程高度依賴某家模型的私有提示格式，只要底層模型一換代，整套工作流就得重寫。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">02 · 假警報（False Positives）是信任殺手</div>
+              <p class="body-text">
+                只要 AI 連續報出幾次「看起來很像、其實沒問題」的誤判，工程師就會徹底無視所有自動化提醒。
+              </p>
+            </div>
+            <div class="card" style="background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.4);">
+              <p class="small-text" style="color:#d1fae5;">
+                <strong>核心哲學：</strong>模型負責推理，但「安全邊界」與「真實驗證環境」必須掌握在確定性工程基建手裡。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>NEXT → 13 頁：Shopify 如何透過 Sandbox 憑證代理與 20%–30% Context 切片兼顧安全與推理品質</span>
+          <span class="mono" style="color:#94a3b8;">12 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 13: TOP 3 - SHOPIFY (2/4)
+      ========================================================= -->
+      <section class="slide" data-title="13 · Top 3 Shopify (2/4)：Sandbox 憑證代理隔離與 20%–30% Context 切片">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">TOP 3 · SHOPIFY（2 / 4）· 核心機制 I</span>
+            <h2 class="slide-title">TOP 3｜Shopify：Sandbox 憑證代理隔離與 20%–30% Context 切片</h2>
+            <p class="slide-subtitle">阻斷誤刪與越權風險，並保留 70%–80% 視窗空間給探索與工具呼叫</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model" target="_blank" rel="noopener noreferrer">↗ 官方工程部落格</a>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0;">
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="badge badge-emerald">CONTEXT BUDGETING · 拒絕把整個專案塞進對話框</span>
+              <h3 class="card-title">嚴控初始脈絡只佔視窗的 20%–30%</h3>
+              <p class="body-text" style="margin-bottom:16px;">
+                一口氣塞入幾十個檔案會稀釋模型注意力並導致推理退化（Context Rot）。Shopify 依領域切分檔案，只載入當前任務最核心的切片。
+              </p>
+
+              <div style="margin-bottom:14px;">
+                <div class="mono" style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
+                  <span style="color:#6ee7b7; font-weight:700;">20%–30% 領域切片脈絡</span>
+                  <span style="color:#7dd3fc; font-weight:700;">70%–80% 保留給探索、工具與測試日誌</span>
+                </div>
+                <div style="width:100%; height:42px; border-radius:10px; overflow:hidden; display:flex; border:1px solid #334155;">
+                  <div style="width:28%; background:rgba(16,185,129,0.38); border-right:1px solid #34d399; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#a7f3d0;">
+                    初始切片 28%
+                  </div>
+                  <div style="width:72%; background:rgba(56,189,248,0.18); display:flex; align-items:center; justify-content:center; font-size:13px; color:#bae6fd;">
+                    動態讀檔 + 測試日誌 + 多輪推理空間 72%
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:12px;" class="small-text">
+              <strong style="color:#6ee7b7;">實作技巧：</strong>其餘脈絡讓 Agent 透過標準檢索工具按需讀取，而非預先全數塞入。
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:11px; border-color:rgba(251,191,36,0.38);">
+            <span class="badge badge-amber" style="align-self:flex-start;">EXECUTION CONTAINMENT · 放手執行卻零爆破風險</span>
+            <h3 class="card-title">執行沙盒與憑證代理（Credential Proxy）</h3>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:11px 13px;">
+              <div style="font-size:15px; font-weight:800; color:#fde68a; margin-bottom:2px;">1. 隔離檔案系統與網路出口</div>
+              <p class="small-text">Agent 跑在獨立沙盒內，即使執行錯誤指令（如誤刪目錄），也完全不會波及開發者本機或生產資料庫。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:11px 13px;">
+              <div style="font-size:15px; font-weight:800; color:#fde68a; margin-bottom:2px;">2. 憑證不進模型 Context（Proxy 動態注入）</div>
+              <p class="small-text">API Token 由外部代理層在發送請求時注入，模型永遠看不到明文密鑰，從根源杜絕 Prompt Injection 竊取憑證。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:11px 13px;">
+              <div style="font-size:15px; font-weight:800; color:#fde68a; margin-bottom:2px;">3. 標準化工具介面可跨模型複用</div>
+              <p class="small-text">檔案讀寫與測試執行透過統一接口暴露，今天用 A 模型、明天換 B 模型，沙盒安全策略百分之百沿用。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>前端啟發：開新任務對話時，控制引用檔案在 30% 視窗內，並用獨立測試帳號與環境變數隔離權限</span>
+          <span class="mono" style="color:#94a3b8;">13 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 14: TOP 3 - SHOPIFY (3/4)
+      ========================================================= -->
+      <section class="slide" data-title="14 · Top 3 Shopify (3/4)：跨模型對抗式驗證與真實整合測試預言機">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">TOP 3 · SHOPIFY（3 / 4）· 核心機制 II</span>
+            <h2 class="slide-title">TOP 3｜Shopify：跨模型對抗式驗證與真實整合測試預言機</h2>
+            <p class="slide-subtitle">由另一個獨立模型撰寫並執行不隨便 Mock 上下游的真實整合測試，通過才算數</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model" target="_blank" rel="noopener noreferrer">↗ 官方工程部落格</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-7 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#6ee7b7; font-weight:700; margin-bottom:8px;">
+              ADVERSARIAL VERIFICATION ORACLE · 只有「真實測試證據」才能敲響人類警鐘
+            </div>
+            <svg viewBox="0 0 640 305" style="width:100%; height:auto;">
+              <rect x="14" y="16" width="175" height="90" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+              <text x="30" y="44" fill="#7dd3fc" font-size="13.5" font-weight="700">1. 生成者（Model A）</text>
+              <text x="30" y="66" fill="#e2e8f0" font-size="11.5">掃描程式碼或實作變更</text>
+              <text x="30" y="86" fill="#94a3b8" font-size="11.5">提出假設性缺陷或方案</text>
+
+              <path d="M189 61H224" stroke="#38bdf8" stroke-width="2.5"/>
+              <polygon points="222,55 233,61 222,67" fill="#38bdf8"/>
+
+              <rect x="235" y="16" width="192" height="90" rx="12" fill="#31102f" fill-opacity="0.6" stroke="#f472b6" stroke-width="2"/>
+              <text x="251" y="44" fill="#f9a8d4" font-size="13.5" font-weight="700">2. 獨立裁判（Model B）</text>
+              <text x="251" y="66" fill="#e2e8f0" font-size="11.5">不同模型家族、全新脈絡</text>
+              <text x="251" y="86" fill="#fbcfe8" font-size="11.5">專門負責「寫測試證明」</text>
+
+              <path d="M427 61H460" stroke="#f472b6" stroke-width="2.5"/>
+              <polygon points="458,55 469,61 458,67" fill="#f472b6"/>
+
+              <rect x="471" y="16" width="155" height="90" rx="12" fill="#064e3b" fill-opacity="0.65" stroke="#34d399" stroke-width="2"/>
+              <text x="485" y="44" fill="#6ee7b7" font-size="13.5" font-weight="700">3. 真實整合測試</text>
+              <text x="485" y="66" fill="#e2e8f0" font-size="11.5">禁止隨便 Mock</text>
+              <text x="485" y="86" fill="#a7f3d0" font-size="11.5">跑真實服務與資料</text>
+
+              <path d="M548 106V154" stroke="#34d399" stroke-width="2.5"/>
+              <polygon points="542,152 548,163 554,152" fill="#34d399"/>
+
+              <rect x="330" y="166" width="296" height="124" rx="14" fill="#064e3b" fill-opacity="0.5" stroke="#10b981" stroke-width="1.8"/>
+              <text x="348" y="194" fill="#6ee7b7" font-size="13.5" font-weight="700">✓ 測試成功重現缺陷 → 附報告通知人類</text>
+              <text x="348" y="218" fill="#e2e8f0" font-size="12">• 工程師收到的不是「AI 猜測」，而是</text>
+              <text x="348" y="238" fill="#e2e8f0" font-size="12">  一份一鍵可重跑的失敗測試案例</text>
+              <text x="348" y="260" fill="#a7f3d0" font-size="11.5">• 修完直接變永久回歸測試資產</text>
+
+              <rect x="14" y="166" width="288" height="124" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+              <text x="32" y="194" fill="#94a3b8" font-size="13.5" font-weight="700">✗ 寫不出真實重現測試 → 自動靜默丟棄</text>
+              <text x="32" y="218" fill="#cbd5e1" font-size="12">• 代表原本的懷疑只是模型腦補或誤報</text>
+              <text x="32" y="238" fill="#cbd5e1" font-size="12">• 絕不拿未經證實的假警報打擾工程師</text>
+              <text x="32" y="260" fill="#94a3b8" font-size="11.5">• 徹底保護團隊對自動化工具的信任度</text>
+            </svg>
+          </div>
+
+          <div class="col-5" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">01 · 同一個模型有「自我合理化」盲點</div>
+              <p class="body-text">
+                請剛寫完程式的同一個 Session 檢查有沒有漏洞，它往往會順著錯誤假設自我辯護。換一個模型與乾淨脈絡當裁判，抓蟲率大幅提升。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">02 · 拒絕「為了過測試而 Mock 一切」</div>
+              <p class="body-text">
+                AI 很喜歡把真實 API 或元件行為全部 Mock 掉來湊綠燈。Shopify 明確禁止隨便 Mock 上下游控制，逼它面對真實整合環境。
+              </p>
+            </div>
+            <div class="card" style="background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.4);">
+              <p class="small-text" style="color:#d1fae5;">
+                <strong>原則呼應：</strong>直接落實 <code class="inline-code">test-behavior-not-implementation</code> 與 <code class="inline-code">prove-it-works</code>。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>對前端的直接啟發：要求 AI 寫測試時，測試真實使用者行為（Playwright / Testing Library），而非 Mock 內部狀態</span>
+          <span class="mono" style="color:#94a3b8;">14 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 15: TOP 3 - SHOPIFY (4/4) - 實戰成果
+      ========================================================= -->
+      <section class="slide" data-title="15 · Top 3 Shopify (4/4)：實戰成果">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">TOP 3 · SHOPIFY（4 / 4）· 成果總結</span>
+            <h2 class="slide-title">TOP 3｜Shopify 實戰成果</h2>
+            <p class="slide-subtitle">大幅降低假警報、實現跨模型可攜性，並建立「驗證優先」的工程資產</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model" target="_blank" rel="noopener noreferrer">↗ 官方工程部落格</a>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="border-top:3px solid #34d399; padding:16px;">
+            <div class="mono" style="font-size:12px; color:#6ee7b7;">OUTCOME 01 · 跨世代模型可攜性</div>
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 0;">模型升級即插即用，基建零重寫</div>
+            <p class="small-text">每次新前沿模型發布，只需切換模型端點就能立刻享受更強推理能力，所有沙盒安全與測試管線百分之百保留。</p>
+          </div>
+          <div class="card" style="border-top:3px solid #38bdf8; padding:16px;">
+            <div class="mono" style="font-size:12px; color:#7dd3fc;">OUTCOME 02 · 警訊信噪比極大化</div>
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 0;">真實測試過濾假警報，重拾信任</div>
+            <p class="small-text">把「證明問題存在」交給獨立 Verifier 測試案例，工程師收到的每則回報都有可重現證據，不再疲於應付誤判。</p>
+          </div>
+          <div class="card" style="border-top:3px solid #818cf8; padding:16px;">
+            <div class="mono" style="font-size:12px; color:#c7d2fe;">OUTCOME 03 · 測試資產複利累積</div>
+            <div style="font-size:18px; font-weight:800; color:#ffffff; margin:6px 0;">每次抓蟲都沉澱為永久回歸測試</div>
+            <p class="small-text">每抓出一個真實邊界缺陷，就自動沉澱為一條新的整合測試，讓專案的防禦網隨著時間推移越織越密。</p>
+          </div>
+        </div>
+
+        <div class="card-highlight" style="border-color:rgba(52,211,153,0.4);">
+          <div class="mono" style="font-size:12.5px; color:#6ee7b7; font-weight:700; margin-bottom:10px;">
+            VERIFICATION-FIRST ENGINEERING REFLECTIONS · 驗證優先的工程落地方向
+          </div>
+          <div class="grid-3">
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#6ee7b7; margin-bottom:5px;">1. 落實「生成者與審查者分離」</div>
+              <p class="small-text">在重要 PR 流程中，用不同模型或全新獨立 Session 扮演對抗式 Reviewer，專門挑戰邊界條件與狀態漏洞。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#7dd3fc; margin-bottom:5px;">2. 清理「假安全感」Mock 測試</div>
+              <p class="small-text">盤點專案裡過度 Mock 內部實作的脆弱測試，改寫為貼近真實使用者互動與 API 契約的整合／E2E 測試。</p>
+            </div>
+            <div style="background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:14px 16px;">
+              <div style="font-size:16px; font-weight:800; color:#c4b5fd; margin-bottom:5px;">3. 打造模型無關的本地驗證腳本</div>
+              <p class="small-text">把「啟動環境 → 跑型別 → 跑關鍵路徑驗證」封裝成標準 CLI 指令，無論團隊用哪套 AI 工具都能一鍵調用。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>TOP 3 總結：投資在「跨模型通用的驗證環境與真實測試」，才是 2026 最保值的技術資產</span>
+          <span class="mono" style="color:#7dd3fc; font-weight:700;">15 / 26 · NEXT: 其餘 10 間團隊速覽</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 16: EXTENDED 1/10 - GOOGLE DEEPMIND
+      ========================================================= -->
+      <section class="slide" data-title="16 · 速覽 1/10：Google DeepMind">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">EXTENDED 01 / 10 · GOOGLE DEEPMIND</span>
+            <h2 class="slide-title">Google DeepMind：砍掉 90% 複雜 Harness 與重構 Code Review 標準</h2>
+            <p class="slide-subtitle">Philipp Schmid 實測 &amp; DeepMind 工程團隊訪談（2026）· 定期幫規則檔瘦身，把審查移往設計決策</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://thenewstack.io/bash-only-agent-harness/" target="_blank" rel="noopener noreferrer">↗ The New Stack 文章</a>
+            <a class="source-link" href="https://www.youtube.com/watch?v=GAsBsy2cXGk" target="_blank" rel="noopener noreferrer">▶ YouTube 訪談</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#7dd3fc; font-weight:700; margin-bottom:8px;">
+              HARNESS DELETION · 每次模型升級都要重審哪些舊腳手架已過時
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="14" y="16" width="230" height="248" rx="14" fill="#450a0a" fill-opacity="0.45" stroke="#fb7185" stroke-width="1.6"/>
+              <text x="30" y="46" fill="#fda4af" font-size="14" font-weight="700">舊模型時代的肥大 Harness</text>
+              <text x="30" y="76" fill="#fecaca" font-size="12.5">• 數十個客製工具與微操提示詞</text>
+              <text x="30" y="102" fill="#fecaca" font-size="12.5">• 繁瑣的逐步思考強制模板</text>
+              <text x="30" y="128" fill="#fecaca" font-size="12.5">• Token 成本高、限制模型自主規劃</text>
+              <text x="30" y="166" fill="#fb7185" font-size="13" font-weight="700">結果：過度約束反而綁手綁腳</text>
+
+              <path d="M250 140H288" stroke="#38bdf8" stroke-width="2.8"/>
+              <polygon points="286,134 297,140 286,146" fill="#38bdf8"/>
+
+              <rect x="300" y="16" width="226" height="248" rx="14" fill="#064e3b" fill-opacity="0.5" stroke="#34d399" stroke-width="1.8"/>
+              <text x="316" y="46" fill="#6ee7b7" font-size="14" font-weight="700">精簡 90% 後的極簡架構</text>
+              <text x="316" y="76" fill="#d1fae5" font-size="12.5">• 只留單一 Bash 工具 + &lt;600 tokens 規範</text>
+              <text x="316" y="102" fill="#d1fae5" font-size="12.5">• 讓前沿模型自主決定探索路徑</text>
+              <text x="316" y="128" fill="#d1fae5" font-size="12.5">• 成本大幅下降、測試表現幾乎不減</text>
+              <text x="316" y="166" fill="#34d399" font-size="13" font-weight="700">結論：每季清理過時的 Prompt 技術債</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#7dd3fc; font-weight:700; margin-bottom:6px;">01 · 規則檔與 Skill 也會變成技術債</div>
+              <p class="body-text">
+                過去為了彌補舊模型缺陷而寫的繁瑣規則，在新模型上線後常成為干擾。每季應像重構程式碼一樣刪減過時規範。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#c4b5fd; font-weight:700; margin-bottom:6px;">02 · Code Review 從「看語法」移向「看設計決策」</div>
+              <p class="body-text">
+                DeepMind 工程師指出，Agent 即使沒被要求也會擅自做架構決定（如狀態放哪、API 怎麼切），Review 必須聚焦早期設計對齊與邊界把關。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：每季定期幫團隊規則檔瘦身，保留硬護欄、刪除過時微操限制</span>
+          <span class="mono" style="color:#94a3b8;">16 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 17: EXTENDED 2/10 - META & PYTORCH
+      ========================================================= -->
+      <section class="slide" data-title="17 · 速覽 2/10：Meta & PyTorch">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-indigo">EXTENDED 02 / 10 · META &amp; PYTORCH</span>
+            <h2 class="slide-title">Meta &amp; PyTorch：RADAR 與 GreenLight 風險分級自動審查與 24h 緩衝佇列</h2>
+            <p class="slide-subtitle">應對 AI 導入後 PR 量暴增超過 50% 的審查瓶頸，建立分級信任與連坐懲罰閉環</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://imasters.com/news/pytorch-greenlight-starts-approving-maintainer-prs-without-human-review" target="_blank" rel="noopener noreferrer">↗ PyTorch GreenLight 解析</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#c7d2fe; font-weight:700; margin-bottom:8px;">
+              RISK-GATED AUTO-APPROVAL · 層層過濾 + 24 小時冷靜緩衝
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="20" y="14" width="500" height="46" rx="10" fill="#1e293b" stroke="#818cf8"/>
+              <text x="36" y="42" fill="#e0e7ff" font-size="13" font-weight="700">1. 作者權限過濾 + Diff Risk Score（變更風險百分位評分）</text>
+
+              <path d="M270 60V78" stroke="#818cf8" stroke-width="2.2"/>
+              <rect x="20" y="78" width="500" height="46" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+              <text x="36" y="106" fill="#bae6fd" font-size="13" font-weight="700">2. 確定性安全規則 + LLM Reviewer 雙重無異常</text>
+
+              <path d="M270 124V142" stroke="#38bdf8" stroke-width="2.2"/>
+              <rect x="20" y="142" width="500" height="52" rx="10" fill="#064e3b" fill-opacity="0.55" stroke="#34d399"/>
+              <text x="36" y="166" fill="#6ee7b7" font-size="13" font-weight="700">3. 進入 24 小時緩衝佇列（人類隨時可手動攔截）</text>
+              <text x="36" y="185" fill="#d1fae5" font-size="11.5">時間到無異議才自動放行，高風險核心路徑強制人工審查</text>
+
+              <path d="M270 194V212" stroke="#fb7185" stroke-width="2.2"/>
+              <rect x="20" y="212" width="500" height="52" rx="10" fill="#4c0519" fill-opacity="0.65" stroke="#fb7185"/>
+              <text x="36" y="236" fill="#fda4af" font-size="13" font-weight="700">4. 閉環懲罰：若自動放行 PR 事後被 Revert → 永久剔除資格</text>
+              <text x="36" y="255" fill="#ffe4e6" font-size="11.5">出事一次即收回該路徑自動核准權限，確保系統自我收斂</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#c7d2fe; font-weight:700; margin-bottom:6px;">01 · 不是所有 PR 都值得花同樣的審查精力</div>
+              <p class="body-text">
+                把文件修正、文案調整、單純測試補齊等「低風險變更」與「核心狀態機重構」分流，把資深工程師的時間留給真正高風險改動。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">02 · 信任必須搭配「可撤銷的懲罰機制」</div>
+              <p class="body-text">
+                自動化通道一旦發生回歸被 Revert，立刻降級回人工審查，避免自動化成為系統性風險漏洞。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：定義團隊 PR 高低風險分級標準，建立低風險變更的快速審查通道</span>
+          <span class="mono" style="color:#94a3b8;">17 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 18: EXTENDED 3/10 - AMAZON / AWS
+      ========================================================= -->
+      <section class="slide" data-title="18 · 速覽 3/10：Amazon / AWS">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-amber">EXTENDED 03 / 10 · AMAZON / AWS</span>
+            <h2 class="slide-title">Amazon / AWS：本機 Hook + CI 雙層閘門與四階段漸進放權</h2>
+            <p class="slide-subtitle">AWS DevOps Blog · Building a gated review pipeline for AI coding agents on AWS</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/" target="_blank" rel="noopener noreferrer">↗ AWS DevOps Blog</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#fde68a; font-weight:700; margin-bottom:8px;">
+              SHIFT-LEFT HOOKS + HARD CI GATE · 左右雙重護欄架構
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="18" width="235" height="120" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+              <text x="32" y="46" fill="#fde68a" font-size="13.5" font-weight="700">左閘門：本機 Agent Hook</text>
+              <text x="32" y="70" fill="#e2e8f0" font-size="12">• 存檔與任務完成時自動觸發</text>
+              <text x="32" y="92" fill="#e2e8f0" font-size="12">• 讓 Agent 在最低成本迴圈自癒</text>
+              <text x="32" y="114" fill="#fcd34d" font-size="11.5">• 不浪費 CI 排隊時間與人類注意力</text>
+
+              <path d="M251 78H287" stroke="#fbbf24" stroke-width="2.5"/>
+              <polygon points="285,72 296,78 285,84" fill="#fbbf24"/>
+
+              <rect x="298" y="18" width="226" height="120" rx="12" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="1.8"/>
+              <text x="314" y="46" fill="#6ee7b7" font-size="13.5" font-weight="700">右閘門：CI 強制阻斷</text>
+              <text x="314" y="70" fill="#e2e8f0" font-size="12">• 執行與本機完全相同的檢查</text>
+              <text x="314" y="92" fill="#e2e8f0" font-size="12">• 作為 PR 合併硬性阻斷條件</text>
+              <text x="314" y="114" fill="#a7f3d0" font-size="11.5">• 杜絕繞過本機 Hook 直接推碼</text>
+
+              <rect x="16" y="156" width="508" height="108" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+              <text x="32" y="184" fill="#7dd3fc" font-size="13.5" font-weight="700">四階段漸進導入路線（先量測、再建議、最後才阻斷）</text>
+              <text x="32" y="210" fill="#cbd5e1" font-size="12">Phase 1：收 4 週缺陷逃逸基準線 → Phase 2：啟用確定性閘門讓 Agent 自修</text>
+              <text x="32" y="234" fill="#cbd5e1" font-size="12">Phase 3：開啟「只給建議、不阻斷」AI Review 觀察採納率 → Phase 4：低誤報後轉阻斷</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fde68a; font-weight:700; margin-bottom:6px;">01 · 本機自癒 + 雲端硬把關缺一不可</div>
+              <p class="body-text">
+                只靠 CI 檢查會讓 Agent 反覆推 Commit 等排隊；只靠本機 Hook 則無法保證每個人都有開。兩端跑同一套規則最穩妥。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">02 · 漸進放權避免團隊反彈</div>
+              <p class="body-text">
+                先用「觀察模式」收集誤報率與工程師採納率，確認 AI Review 真的幫上忙後再設成硬性關卡，導入阻力最低。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：為前端專案建立存檔即跑的 Agent Hook，讓 AI 在送出 PR 前先自己修過 Lint 與測試</span>
+          <span class="mono" style="color:#94a3b8;">18 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 19: EXTENDED 4/10 - SPOTIFY
+      ========================================================= -->
+      <section class="slide" data-title="19 · 速覽 4/10：Spotify">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">EXTENDED 04 / 10 · SPOTIFY</span>
+            <h2 class="slide-title">Spotify：Xirp 內部開發環境與解決「組織記憶」瓶頸</h2>
+            <p class="slide-subtitle">Spotify Portal Blog · 模型本身已接近商品化，真正卡住 AI 的是跨服務脈絡與團隊知識</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://portal.spotify.com/blog/introducing-xirp" target="_blank" rel="noopener noreferrer">↗ Spotify Portal Blog</a>
+            <a class="source-link" href="https://www.youtube.com/watch?v=pnNkTtFdBYQ" target="_blank" rel="noopener noreferrer">▶ YouTube 介紹</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#6ee7b7; font-weight:700; margin-bottom:8px;">
+              XIRP DEVELOPMENT ENVIRONMENT · 平行工作台 × 組織記憶圖譜
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="16" width="508" height="114" rx="12" fill="#064e3b" fill-opacity="0.5" stroke="#34d399" stroke-width="1.8"/>
+              <text x="34" y="44" fill="#6ee7b7" font-size="14" font-weight="700">Xirp 統一代理工作台（Agentic Dev Environment）</text>
+              <text x="34" y="70" fill="#e2e8f0" font-size="12.5">• 整合多平行終端機 + Git Worktree 隔離分支 + 共享 Rules / Skills</text>
+              <text x="34" y="94" fill="#e2e8f0" font-size="12.5">• 工程師可在單一介面同時調度多個前後端任務而不互相污染</text>
+              <text x="34" y="116" fill="#a7f3d0" font-size="11.5">• 降低切換分支與環境設定的認知摩擦</text>
+
+              <path d="M270 130V156" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="16" y="156" width="508" height="108" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="34" y="184" fill="#7dd3fc" font-size="14" font-weight="700">直接掛載「組織記憶（Organizational Memory）」</text>
+              <text x="34" y="210" fill="#cbd5e1" font-size="12.5">• 串接內部服務目錄（Backstage）、API 負責人與架構決策紀錄</text>
+              <text x="34" y="234" fill="#cbd5e1" font-size="12.5">• 讓 Agent 知道「這支 API 誰維護、上下游依賴誰、為何這樣設計」</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">01 · 瓶頸已從「寫碼速度」轉移到「專案脈絡」</div>
+              <p class="body-text">
+                前沿模型寫 React 或 TypeScript 的能力已十分成熟，真正導致改錯的往往是 Agent 不知道跨模組依賴與歷史業務規則。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#7dd3fc; font-weight:700; margin-bottom:6px;">02 · 用 Git Worktree 支撐平行開發</div>
+              <p class="body-text">
+                讓不同 Agent 各自在獨立 Worktree 裡跑測試與改碼，避免同時修改同一個工作目錄造成狀態打架。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：把團隊口耳相傳的「前端架構潛規則與 API 負責地圖」寫進專案脈絡檔</span>
+          <span class="mono" style="color:#94a3b8;">19 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 20: EXTENDED 5/10 - UBER
+      ========================================================= -->
+      <section class="slide" data-title="20 · 速覽 5/10：Uber">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">EXTENDED 05 / 10 · UBER</span>
+            <h2 class="slide-title">Uber：規模化治理 5,000+ 個 Agent Skills 的 OpenTelemetry 遙測與 Eval</h2>
+            <p class="slide-subtitle">Uber Engineering Blog · 每月超過百萬次 Skill 呼叫，如何靠數據淘汰過時規則？</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/" target="_blank" rel="noopener noreferrer">↗ Uber Engineering Blog</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#7dd3fc; font-weight:700; margin-bottom:8px;">
+              SKILL OBSERVABILITY &amp; EVAL · 沒有量測的 Skill 只會變成隱形負擔
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="16" width="508" height="72" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="34" y="44" fill="#7dd3fc" font-size="13.5" font-weight="700">1. Git 集中託管 + 分級上架（5,000+ 共享 Skills）</text>
+              <text x="34" y="68" fill="#cbd5e1" font-size="12">個人實驗 → 團隊驗證 → 全公司推薦，並用 Skill Linter 檢查格式與衝突</text>
+
+              <path d="M270 88V108" stroke="#38bdf8" stroke-width="2.2"/>
+              <rect x="16" y="108" width="508" height="72" rx="12" fill="#0f172a" stroke="#818cf8" stroke-width="1.8"/>
+              <text x="34" y="136" fill="#c7d2fe" font-size="13.5" font-weight="700">2. OpenTelemetry Hook 隱私安全遙測</text>
+              <text x="34" y="160" fill="#cbd5e1" font-size="12">不收集業務原始碼，只追蹤觸發率、Token 耗用、耗時與任務成功率</text>
+
+              <path d="M270 180V200" stroke="#34d399" stroke-width="2.2"/>
+              <rect x="16" y="200" width="508" height="66" rx="12" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="1.8"/>
+              <text x="34" y="228" fill="#6ee7b7" font-size="13.5" font-weight="700">3. 自動化 Eval 淘汰拖慢效率或過時的 Skill</text>
+              <text x="34" y="250" fill="#d1fae5" font-size="12">用數據證明「有掛 Skill 比沒掛更快、更準」，否則立即下架重修</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#7dd3fc; font-weight:700; margin-bottom:6px;">01 · 把個人 Prompt 經驗變成團隊共享資產</div>
+              <p class="body-text">
+                資深工程師調教出來的「元件測試生成」或「效能排查」Skill，應該放進 Git 讓全隊共享，而不是鎖在個人電腦裡。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">02 · 沒有對照數據，就不知道 Skill 是助力還是阻力</div>
+              <p class="body-text">
+                寫得不好的 Skill 反而會多耗 Token 又把模型帶偏，建立簡單的任務前後耗時與通過率對照非常關鍵。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：挑一個最常重複的前端任務封裝成共享 Skill，並記錄導入前後耗時對比</span>
+          <span class="mono" style="color:#94a3b8;">20 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 21: EXTENDED 6/10 - STRIPE
+      ========================================================= -->
+      <section class="slide" data-title="21 · 速覽 6/10：Stripe">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-indigo">EXTENDED 06 / 10 · STRIPE</span>
+            <h2 class="slide-title">Stripe：Minions 端對端雲端 Agent 與共用高標準 Devbox</h2>
+            <p class="slide-subtitle">Stripe.dev Blog · 單週合併超過千個純 AI 產出 PR 的核心秘密：不為 AI 另開低標準特例</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents" target="_blank" rel="noopener noreferrer">↗ Stripe.dev Blog</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#c7d2fe; font-weight:700; margin-bottom:8px;">
+              SHARED HIGH-BAR DEVBOX · 對人類好用的工程環境，對 AI 一樣好用
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="16" width="508" height="116" rx="12" fill="#1e293b" stroke="#818cf8" stroke-width="1.8"/>
+              <text x="34" y="44" fill="#c7d2fe" font-size="14" font-weight="700">雲端隔離 Devbox + Toolshed（400+ MCP 工具）</text>
+              <text x="34" y="70" fill="#e2e8f0" font-size="12.5">• Minions 與人類工程師使用完全相同的雲端開發機映像檔</text>
+              <text x="34" y="94" fill="#e2e8f0" font-size="12.5">• 透過 Toolshed MCP 統一查詢文件、建置狀態與內部系統</text>
+              <text x="34" y="116" fill="#a5b4fc" font-size="11.5">• 預熱環境秒級啟動，無網路權限隔離保安全</text>
+
+              <path d="M270 132V156" stroke="#34d399" stroke-width="2.5"/>
+              <rect x="16" y="156" width="508" height="108" rx="12" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="1.8"/>
+              <text x="34" y="184" fill="#6ee7b7" font-size="14" font-weight="700">本地自修迴圈全綠後，才送出 PR 給人類審查</text>
+              <text x="34" y="210" fill="#d1fae5" font-size="12.5">• 強制先跑完本地 Linter、型別檢查與相關測試套件</text>
+              <text x="34" y="234" fill="#d1fae5" font-size="12.5">• 錯誤直接回灌給 Minion 修正，不把半成品丟進 PR 浪費人力</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#c7d2fe; font-weight:700; margin-bottom:6px;">01 · 改善工程基建就是直接放大 AI 產能</div>
+              <p class="body-text">
+                加快測試執行速度、收緊 TypeScript 嚴格度、改善錯誤訊息可讀性，原本就對人類有幫助，現在更會直接成倍放大 AI 的一次通過率。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">02 · One-Shot 端對端任務的關鍵是「上下文精準」</div>
+              <p class="body-text">
+                在啟動雲端任務前先由確定性工具蒐集相關檔案與規格，再讓 Agent 進入隔離環境一氣呵成完成修改與驗證。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：把「縮短前端測試執行時間」或「消除型別 any 漏洞」視為直接放大 AI 產出的投資</span>
+          <span class="mono" style="color:#94a3b8;">21 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 22: EXTENDED 7/10 - OPENAI
+      ========================================================= -->
+      <section class="slide" data-title="22 · 速覽 7/10：OpenAI">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-emerald">EXTENDED 07 / 10 · OPENAI</span>
+            <h2 class="slide-title">OpenAI：Babysit PR 盯到 CI 全綠與領域 Review Agent 阻斷把關</h2>
+            <p class="slide-subtitle">The New Stack 報導 · 讓具備領域專精的 AI Reviewer 擁有阻斷合併權限，人類聚焦早期意圖定義</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://thenewstack.io/openai-ai-code-review/" target="_blank" rel="noopener noreferrer">↗ The New Stack 報導</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#6ee7b7; font-weight:700; margin-bottom:8px;">
+              BABYSIT PR &amp; DOMAIN REVIEW AGENTS · 從開單到 CI 全綠的全程代管
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="16" width="508" height="72" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="34" y="44" fill="#7dd3fc" font-size="13.5" font-weight="700">1. Coding Agent 開出 PR 並持續「Babysit（盯場）」</text>
+              <text x="34" y="68" fill="#cbd5e1" font-size="12">主動監控 CI 狀態，遇到測試或 Build 失敗自動拉回修復直到全綠</text>
+
+              <path d="M270 88V108" stroke="#38bdf8" stroke-width="2.2"/>
+              <rect x="16" y="108" width="508" height="76" rx="12" fill="#31102f" fill-opacity="0.55" stroke="#fb7185" stroke-width="1.8"/>
+              <text x="34" y="136" fill="#fda4af" font-size="13.5" font-weight="700">2. 領域專精 Review Agent 阻斷式審查</text>
+              <text x="34" y="160" fill="#ffe4e6" font-size="12">依變更模組指派資料、資安或基建專精 Reviewer，抓出嚴重缺陷可直接阻斷合併</text>
+
+              <path d="M270 184V204" stroke="#34d399" stroke-width="2.2"/>
+              <rect x="16" y="204" width="508" height="62" rx="12" fill="#064e3b" fill-opacity="0.55" stroke="#34d399" stroke-width="1.8"/>
+              <text x="34" y="232" fill="#6ee7b7" font-size="13.5" font-weight="700">3. 人類專注「早期意圖對齊」與高風險決策</text>
+              <text x="34" y="252" fill="#d1fae5" font-size="12">把瑣碎盯 CI 與初審交給代理迴圈，工程師投入需求拆解與架構設計</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#6ee7b7; font-weight:700; margin-bottom:6px;">01 · 通用 Review 不如「領域專精 Review」</div>
+              <p class="body-text">
+                與其叫一個通用 Prompt「幫我看這段 code 有沒有問題」，不如拆成專看「狀態競態」、「無障礙與效能」或「API 安全」的專職檢查角色。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">02 · 讓實作 Agent 自己盯完 CI 週期</div>
+              <p class="body-text">
+                工程師最討厭推完 PR 後每 10 分鐘回來重跑失敗測試，把「修到 CI 全綠」設為 Agent 的預設完工定義。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：在團隊 PR 流程導入專職「無障礙 / 效能 / 狀態邊界」自動初審角色</span>
+          <span class="mono" style="color:#94a3b8;">22 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 23: EXTENDED 8/10 - ANTHROPIC
+      ========================================================= -->
+      <section class="slide" data-title="23 · 速覽 8/10：Anthropic">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-amber">EXTENDED 08 / 10 · ANTHROPIC</span>
+            <h2 class="slide-title">Anthropic：因應 10 倍合併量重寫版控系統與長任務兩段式 Harness</h2>
+            <p class="slide-subtitle">Anthropic Research · 當每日合併量暴增 10 倍，連傳統 Git 流程與單一 Context 視窗都會成為瓶頸</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://www.anthropic.com/research/redesigning-source-control" target="_blank" rel="noopener noreferrer">↗ Anthropic Research</a>
+            <a class="source-link" href="https://www.youtube.com/watch?v=9oNvKMd7xJo" target="_blank" rel="noopener noreferrer">▶ YouTube 分享</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#fde68a; font-weight:700; margin-bottom:8px;">
+              TWO-STAGE HARNESS &amp; SCION · 解決半途宣稱完工與版控塞車
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="16" width="508" height="114" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
+              <text x="34" y="44" fill="#fde68a" font-size="13.5" font-weight="700">長任務兩段式架構：Initializer ＋ Worker 分離</text>
+              <text x="34" y="68" fill="#e2e8f0" font-size="12">• Initializer 先產出 <tspan fill="#7dd3fc">init.sh</tspan> 啟動腳本與結構化 <tspan fill="#7dd3fc">features.json</tspan> 清單</text>
+              <text x="34" y="90" fill="#e2e8f0" font-size="12">• 每次新 Session 強制先讀 Git Log、跑健康檢查，一次只做 1 項功能</text>
+              <text x="34" y="112" fill="#fcd34d" font-size="11.5">• 徹底根治 Agent「做一半就自信宣稱全部完成」的通病</text>
+
+              <rect x="16" y="148" width="508" height="116" rx="12" fill="#0f172a" stroke="#fb923c" stroke-width="1.8"/>
+              <text x="34" y="176" fill="#fdba74" font-size="13.5" font-weight="700">重寫版控工作流（Scion 與 Antique 審查介面）</text>
+              <text x="34" y="200" fill="#cbd5e1" font-size="12">• 每日 PR 合併量成長逾 10 倍後，傳統分支衝突與審查介面成為最大瓶頸</text>
+              <text x="34" y="222" fill="#cbd5e1" font-size="12">• 改用細粒度變更佇列與語意化審查工具，讓高頻小變更順暢合流</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fde68a; font-weight:700; margin-bottom:6px;">01 · 用結構化進度清單跨越 Context 視窗限制</div>
+              <p class="body-text">
+                大型前端重構橫跨多個對話 Session 時，用外部 JSON 狀態檔記錄「哪些項目已通過端對端驗證、哪些未完成」，交接零失真。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fdba74; font-weight:700; margin-bottom:6px;">02 · 變更拆得越小，合併衝突與審查負擔越低</div>
+              <p class="body-text">
+                鼓勵小步原子化交付，每完成一個可驗證狀態就獨立提交，比一次丟出 3,000 行大 PR 更容易安全合併。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：推動「Spec 拆解清單化」，大型前端重構一律先產出可逐項驗證的 Checklist</span>
+          <span class="mono" style="color:#94a3b8;">23 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 24: EXTENDED 9/10 - AIRBNB
+      ========================================================= -->
+      <section class="slide" data-title="24 · 速覽 9/10：Airbnb">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-rose">EXTENDED 09 / 10 · AIRBNB</span>
+            <h2 class="slide-title">Airbnb：用 241 個真實工程任務基準線客觀評測模型與工具升級</h2>
+            <p class="slide-subtitle">Airbnb Tech Blog · 不靠外部排行榜或體感選工具，用自家真實程式碼庫題庫說話</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://airbnb.tech/ai-ml/how-airbnb-evaluates-coding-models/" target="_blank" rel="noopener noreferrer">↗ Airbnb Tech Blog</a>
+          </div>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0;">
+          <div class="col-6 card" style="display:flex; flex-direction:column; justify-content:center;">
+            <div class="mono" style="font-size:12.5px; color:#fda4af; font-weight:700; margin-bottom:8px;">
+              INTERNAL BENCHMARKING · 14 組情境 × 241 個真實專案任務
+            </div>
+            <svg viewBox="0 0 540 280" style="width:100%; height:auto;">
+              <rect x="16" y="16" width="508" height="114" rx="12" fill="#31102f" fill-opacity="0.55" stroke="#fb7185" stroke-width="1.8"/>
+              <text x="34" y="44" fill="#fda4af" font-size="13.5" font-weight="700">從自家真實歷史任務提煉 241 道標準考題</text>
+              <text x="34" y="70" fill="#ffe4e6" font-size="12.5">• 涵蓋框架版本遷移、跨檔案重構、真實 Bug 修復與單元測試撰寫</text>
+              <text x="34" y="94" fill="#ffe4e6" font-size="12.5">• 貼近內部私有套件、設計系統與商業邏輯慣例，公開基準完全測不到</text>
+
+              <path d="M270 130V156" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="16" y="156" width="508" height="108" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="34" y="184" fill="#7dd3fc" font-size="13.5" font-weight="700">每次模型或工作流升級前先跑一遍對照組</text>
+              <text x="34" y="210" fill="#cbd5e1" font-size="12.5">• 同時衡量「首次測試通過率」、「Token 成本」與「完成耗時」</text>
+              <text x="34" y="234" fill="#cbd5e1" font-size="12.5">• 用數據決定哪類任務該用哪套配置，避免盲目追新卻降低效率</text>
+            </svg>
+          </div>
+
+          <div class="col-6" style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#fda4af; font-weight:700; margin-bottom:6px;">01 · 外部跑分第一名，在你們專案裡未必最好用</div>
+              <p class="body-text">
+                公開基準測試大多是獨立演算法題，無法反映大型前端 Monorepo 裡的元件依賴與設計系統規則。
+              </p>
+            </div>
+            <div class="card">
+              <div class="mono" style="font-size:13px; color:#7dd3fc; font-weight:700; margin-bottom:6px;">02 · 評估新工作流前先留「基準題庫」當尺標</div>
+              <p class="body-text">
+                只要挑 3～5 個我們專案過去真實發生過的任務當作對照組，就能客觀證明新 Skill 或新規範到底有沒有帶來實質提升。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：為團隊建立 5 個「代表性前端開發題庫」，作為評估新 Skill 或工具的客觀尺標</span>
+          <span class="mono" style="color:#94a3b8;">24 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 25: EXTENDED 10/10 - VERCEL & FANATICS
+      ========================================================= -->
+      <section class="slide" data-title="25 · 速覽 10/10：Vercel & Fanatics">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-purple">EXTENDED 10 / 10 · VERCEL &amp; FANATICS</span>
+            <h2 class="slide-title">Vercel &amp; Fanatics：Design Engineer 打破設計前端交接牆與 Spec First</h2>
+            <p class="slide-subtitle">當寫碼成本趨近於零，前後端的真正護城河移往「早期互動原型」與「清晰可驗證的規格」</p>
+          </div>
+          <div class="source-pills">
+            <a class="source-link" href="https://xiaohu.ai/en/article/vercel-design-engineering/" target="_blank" rel="noopener noreferrer">↗ Vercel 解析</a>
+            <a class="source-link" href="https://www.youtube.com/watch?v=KETyoTmc9-k" target="_blank" rel="noopener noreferrer">▶ Fanatics YouTube</a>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0;">
+          <div class="card" style="border-top:4px solid #c084fc; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="badge badge-purple">VERCEL · DESIGN ENGINEER MODE</span>
+              <h3 class="card-title">打破靜態設計稿交接牆：從草圖直達可互動程式碼</h3>
+              <p class="body-text" style="margin-bottom:14px;">
+                過去「畫靜態稿 → 寫規格書 → 工程師切版 → 來回修動畫細節」的瀑布式交接太慢。在 AI 輔助下，工程師直接用元件庫產出可真實點擊的原型對齊體驗。
+              </p>
+              <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:12px;" class="small-text">
+                <strong style="color:#e9d5ff;">前端價值升級：</strong>從「被動把圖切出來」轉型為「端對端擁有互動體驗與產品細節」。
+              </div>
+            </div>
+            <div class="mono" style="font-size:12.5px; color:#e9d5ff; margin-top:12px;">No Handoff, From Sketch to Ship</div>
+          </div>
+
+          <div class="card" style="border-top:4px solid #38bdf8; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="badge badge-sky">FANATICS COMMERCE CTO · SPEC-FIRST</span>
+              <h3 class="card-title">AI 原生工程從「把規格寫清楚（Spec）」開始</h3>
+              <p class="body-text" style="margin-bottom:14px;">
+                當執行寫碼的邊際成本大幅下降，團隊最大的產出落差來自「動手前的需求與驗收標準是否清晰」——模糊的 Spec 只會讓 AI 高速放大混亂。
+              </p>
+              <div style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:12px;" class="small-text">
+                <strong style="color:#7dd3fc;">資深工程師核心能力：</strong>把模糊業務需求精準轉譯成邊界條件、資料契約與可自動驗證的驗收規格。
+              </div>
+            </div>
+            <div class="mono" style="font-size:12.5px; color:#7dd3fc; margin-top:12px;">AI-Native Engineering Starts with the Spec</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>關鍵思考：嘗試在需求初期直接用 AI 產出可互動前端原型對齊體驗，減少後期大改</span>
+          <span class="mono" style="color:#94a3b8;">25 / 26</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 26: CLOSING & OPEN ENGINEERING REFLECTION PROMPTS
+      ========================================================= -->
+      <section class="slide" data-title="26 · 壓軸：回到我們的日常，2026 我們可以啟動哪些工程實驗？">
+        <div class="slide-header">
+          <div>
+            <span class="badge badge-sky">CLOSING &amp; OPEN REFLECTION · 2026 ENGINEERING EXPERIMENTS</span>
+            <h2 class="slide-title">回到我們的日常：2026 我們可以啟動哪些工程實驗？</h2>
+            <p class="slide-subtitle">沒有標準答案，一起從這三個問題發想下一階段想嘗試的工作流改變</p>
+          </div>
+          <div class="source-pills">
+            <span class="badge badge-emerald" style="margin:0; padding:6px 12px;">OPEN DISCUSSION · 15 MIN</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin:auto 0;">
+          <div class="card-highlight" style="display:flex; flex-direction:column; justify-content:space-between; border-color:rgba(56,189,248,0.5);">
+            <div>
+              <span class="badge badge-sky">QUESTION 01 · 確定性護欄</span>
+              <h3 class="card-title" style="font-size:18px; margin-bottom:10px;">01｜補上哪道確定性護欄？</h3>
+              <p class="body-text">
+                「哪類重複消耗心智的工作，若交給 AI 一半，專案還缺哪道 <strong style="color:#7dd3fc;">確定性護欄（Lint、型別約束或自動化測試）</strong>？」
+              </p>
+            </div>
+            <div style="background:#090d16; border-radius:10px; padding:10px 12px; margin-top:14px;" class="small-text">
+              <span style="color:#94a3b8;">靈感參考：SpaceX 167 條檢查 / Netflix 視覺截圖比對</span>
+            </div>
+          </div>
+
+          <div class="card-highlight" style="display:flex; flex-direction:column; justify-content:space-between; border-color:rgba(192,132,252,0.5);">
+            <div>
+              <span class="badge badge-purple">QUESTION 02 · 清理踩雷慣例</span>
+              <h3 class="card-title" style="font-size:18px; margin-bottom:10px;">02｜哪個慣例最容易同時踩雷？</h3>
+              <p class="body-text">
+                「我們目前的前端架構或元件寫法裡，<strong style="color:#e9d5ff;">哪個慣例最容易讓人跟 AI 同時踩雷</strong>，值得我們一起重構或統一典範？」
+              </p>
+            </div>
+            <div style="background:#090d16; border-radius:10px; padding:10px 12px; margin-top:14px;" class="small-text">
+              <span style="color:#94a3b8;">靈感參考：禁用 useEffect 與計時器 / Canonical Patterns</span>
+            </div>
+          </div>
+
+          <div class="card-highlight" style="display:flex; flex-direction:column; justify-content:space-between; border-color:rgba(52,211,153,0.5);">
+            <div>
+              <span class="badge badge-emerald">QUESTION 03 · 真實結果對照</span>
+              <h3 class="card-title" style="font-size:18px; margin-bottom:10px;">03｜用哪個真實結果前後對照？</h3>
+              <p class="body-text">
+                「如果要驗證一項新工作流真的有效，我們該用哪個 <strong style="color:#6ee7b7;">可觀察的真實結果（返工次數、除錯耗時、測試穩定度）</strong> 來前後對照？」
+              </p>
+            </div>
+            <div style="background:#090d16; border-radius:10px; padding:10px 12px; margin-top:14px;" class="small-text">
+              <span style="color:#94a3b8;">靈感參考：pstack explain-the-number / Airbnb 真實題庫</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer" style="border-left:4px solid #38bdf8;">
+          <div>
+            <strong style="color:#ffffff;">把想法帶進日常開發與接下來的 1-on-1 對話，挑一件你最想動手改善的小實驗開始 — Alex Wang</strong>
+          </div>
+          <span class="mono" style="color:#38bdf8; font-weight:700;">26 / 26 · THANK YOU</span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 26-Slide Grid Overview Modal -->
+  <div id="overview-modal" role="dialog" aria-modal="true" aria-label="26 頁簡報目錄總覽">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.25);">
+      <div>
+        <h3 style="font-size:21px; font-weight:800; color:#ffffff;">簡報目錄總覽（共 26 頁）</h3>
+        <p style="font-size:13.5px; color:#94a3b8; margin-top:2px;">點擊任一卡片快速跳轉，或按 <code class="inline-code">Esc</code> / <code class="inline-code">G</code> 關閉</p>
+      </div>
+      <button id="btn-close-grid" class="tool-btn" type="button">✕ 關閉目錄</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const stage = document.getElementById('stage');
+      const progressBar = document.getElementById('top-progress');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const arrowLeft = document.getElementById('arrow-left');
+      const arrowRight = document.getElementById('arrow-right');
+      const btnGrid = document.getElementById('btn-grid');
+      const btnFs = document.getElementById('btn-fs');
+      const modal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const btnCloseGrid = document.getElementById('btn-close-grid');
+
+      /* -------------------------------------------------------------------
+         1. STRICT AUTO-FIT STAGE RESIZE ENGINE (確保 Google Sites / 全螢幕絕不裁切)
+      ------------------------------------------------------------------- */
+      function fitStage() {
+        const bottomPad = 68; // reserve top progress bar + bottom floating pill bar safe height
+        const availW = window.innerWidth - 32;
+        const availH = window.innerHeight - bottomPad - 12;
+        const scale = Math.min(availW / 1280, availH / 720, 1.35);
+        stage.style.transform = `scale(${Math.max(scale, 0.25)})`;
+      }
+
+      /* -------------------------------------------------------------------
+         2. SLIDE NAVIGATION & OVERVIEW GRID
+      ------------------------------------------------------------------- */
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'overview-item' + (idx === currentIndex ? ' current' : '');
+          const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+          item.innerHTML = `
+            <div class="mono" style="font-size:11.5px; color:#7dd3fc; margin-bottom:4px;">SLIDE ${String(idx + 1).padStart(2, '0')} / ${totalSlides}</div>
+            <div style="font-size:14px; font-weight:700; line-height:1.35;">${title}</div>
+          `;
+          item.addEventListener('click', () => {
+            goToSlide(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function goToSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= totalSlides) index = totalSlides - 1;
+        currentIndex = index;
+
+        slides.forEach((s, i) => {
+          s.classList.toggle('active', i === currentIndex);
+        });
+
+        const pct = ((currentIndex + 1) / totalSlides) * 100;
+        progressBar.style.width = `${pct}%`;
+        btnGrid.textContent = `${currentIndex + 1} / ${totalSlides} ▾ 目錄`;
+
+        const isFirst = currentIndex === 0;
+        const isLast = currentIndex === totalSlides - 1;
+        btnPrev.disabled = isFirst;
+        arrowLeft.disabled = isFirst;
+        btnNext.disabled = isLast;
+        arrowRight.disabled = isLast;
+
+        const items = overviewGrid.querySelectorAll('.overview-item');
+        items.forEach((el, i) => el.classList.toggle('current', i === currentIndex));
+      }
+
+      function toggleOverview(forceState) {
+        const willOpen = typeof forceState === 'boolean' ? forceState : !modal.classList.contains('open');
+        modal.classList.toggle('open', willOpen);
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      /* -------------------------------------------------------------------
+         3. EVENT LISTENERS (按鈕、鍵盤、觸控滑動、視窗縮放)
+      ------------------------------------------------------------------- */
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      arrowLeft.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+      arrowRight.addEventListener('click', () => goToSlide(currentIndex + 1));
+      btnGrid.addEventListener('click', () => toggleOverview());
+      btnCloseGrid.addEventListener('click', () => toggleOverview(false));
+      btnFs.addEventListener('click', toggleFullscreen);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (modal.classList.contains('open')) {
+            toggleOverview(false);
+          }
+          return;
+        }
+        if (e.key === 'g' || e.key === 'G') {
+          toggleOverview();
+          return;
+        }
+        if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+          return;
+        }
+        if (modal.classList.contains('open')) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        }
+      });
+
+      // Touch swipe support
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          touchStartX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (modal.classList.contains('open')) return;
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 48) {
+            if (dx < 0) goToSlide(currentIndex + 1);
+            else goToSlide(currentIndex - 1);
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', fitStage);
+      document.addEventListener('fullscreenchange', fitStage);
+
+      // Initialize
+      buildOverview();
+      goToSlide(0);
+      fitStage();
+      setTimeout(fitStage, 200);
+      setTimeout(fitStage, 600);
+    })();
+  </script>
+</body>
+</html>
